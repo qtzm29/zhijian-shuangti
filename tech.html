@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>指尖双体 · 技术主管端 预览</title>
+<style>
+  :root {
+    --bg: #f3f7f5;
+    --card: #ffffff;
+    --ink: #1f2e2a;
+    --ink-2: #5d6e69;
+    --ink-3: #94a49f;
+    --line: #e9f0ec;
+    --line-soft: #f1f6f3;
+    --primary: #2fa98c;
+    --primary-deep: #21866e;
+    --primary-soft: #e7f5f0;
+    --warn: #d99a3b;
+    --warn-soft: #fcf3e3;
+    --danger: #d96a5c;
+    --danger-soft: #fceeeb;
+    --info: #5b8def;
+    --info-soft: #edf3fe;
+    --gold: #e2b24a;
+    --silver: #a6b6c0;
+    --bronze: #c98f62;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(120% 70% at 50% 0%, #e6f6f0 0%, #f4f8f6 45%, #eef4f1 100%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 24px;
+  }
+
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    width: 100%;
+    max-width: 1120px;
+    justify-content: center;
+  }
+
+  /* ---------------- 说明区 ---------------- */
+  .side { width: 370px; flex: 0 0 auto; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13px; letter-spacing: 3px; color: var(--primary-deep);
+    background: rgba(47, 169, 140, 0.1); border: 1px solid rgba(47, 169, 140, 0.24);
+    padding: 7px 14px; border-radius: 999px;
+  }
+  .side h1 { margin-top: 22px; font-size: 34px; letter-spacing: 1px; line-height: 1.3; }
+  .side h1 span { color: var(--primary); }
+  .side p.lead { margin-top: 14px; font-size: 14px; color: var(--ink-2); line-height: 1.9; }
+  .points { margin-top: 24px; list-style: none; display: grid; gap: 12px; }
+  .points li {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: rgba(255, 255, 255, 0.78); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--ink-2); line-height: 1.6;
+    box-shadow: 0 8px 20px rgba(31, 61, 54, 0.04);
+  }
+  .points b { color: var(--ink); font-weight: 600; }
+  .dot { width: 20px; height: 20px; border-radius: 7px; background: var(--primary-soft); color: var(--primary-deep);
+    font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 1px; }
+  .hint { margin-top: 22px; font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+  .hint::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px rgba(47,169,140,0.16); }
+
+  /* ---------------- 手机壳 ---------------- */
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    flex: 0 0 auto;
+    border-radius: 42px;
+    background: var(--bg);
+    box-shadow: 0 40px 90px rgba(31, 61, 54, 0.2), 0 0 0 10px #ffffff, 0 0 0 12px #e4ece8;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .statusbar {
+    flex: 0 0 auto; height: 46px; padding: 14px 26px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 600; color: var(--ink);
+  }
+  .statusbar .right { display: flex; gap: 6px; align-items: center; opacity: 0.8; }
+
+  .navbar {
+    flex: 0 0 auto; height: 46px; display: flex; align-items: center; justify-content: center;
+    position: relative; font-size: 16px; font-weight: 600; letter-spacing: 0.4px;
+  }
+  .nav-back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 34px; height: 34px; border-radius: 50%; border: none; background: #fff;
+    box-shadow: 0 4px 12px rgba(31, 61, 54, 0.08); color: var(--ink-2); font-size: 18px;
+    cursor: pointer; display: none; align-items: center; justify-content: center;
+  }
+  .nav-back.show { display: flex; }
+
+  .screen {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    padding: 8px 18px 24px; scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* ---------------- 底部 tab ---------------- */
+  .tabbar {
+    flex: 0 0 auto; display: flex; justify-content: space-around; align-items: center;
+    padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.97); border-top: 1px solid var(--line);
+  }
+  .tabbar.hidden { display: none; }
+  .tab {
+    position: relative; flex: 1; border: none; background: none; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; font-size: 10px; color: #8c9c97; cursor: pointer; padding: 2px 0;
+  }
+  .tab .ic {
+    width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; background: #f1f6f3; color: #8c9c97;
+  }
+  .tab.on { color: var(--primary); }
+  .tab.on .ic { background: var(--primary-soft); color: var(--primary-deep); }
+  .tab .badge {
+    position: absolute; transform: translate(14px, -8px); min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 8px; background: var(--danger); color: #fff; font-size: 9px; line-height: 15px;
+  }
+
+  /* ---------------- 通用 ---------------- */
+  .hero {
+    position: relative; overflow: hidden; border-radius: 20px; padding: 20px 18px 16px;
+    background: linear-gradient(135deg, #3fbba0 0%, #2fa98c 52%, #248d75 100%);
+    color: #fff; box-shadow: 0 16px 34px rgba(35, 130, 108, 0.24); margin-bottom: 12px;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -30px; top: -50px; width: 150px; height: 150px;
+    border-radius: 50%; background: rgba(255,255,255,0.12);
+  }
+  .hero-top { display: flex; align-items: center; position: relative; z-index: 2; }
+  .hero-avatar {
+    width: 48px; height: 48px; border-radius: 15px; background: rgba(255,255,255,0.92);
+    color: var(--primary-deep); font-size: 19px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin-right: 12px;
+  }
+  .hero-main { flex: 1; min-width: 0; }
+  .hero-hello { font-size: 11px; color: rgba(255,255,255,0.82); }
+  .hero-name { font-size: 19px; font-weight: 700; margin-top: 1px; }
+  .hero-sub { font-size: 10.5px; color: rgba(255,255,255,0.8); margin-top: 3px; }
+  .hero-role {
+    align-self: flex-start; padding: 3px 8px; border-radius: 7px; font-size: 10px;
+    background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.34);
+  }
+  .hero-stats {
+    display: flex; margin-top: 16px; padding-top: 12px; position: relative; z-index: 2;
+    border-top: 1px solid rgba(255,255,255,0.22);
+  }
+  .hero-stat { flex: 1; text-align: center; position: relative; cursor: pointer; }
+  .hero-stat + .hero-stat::before {
+    content: ""; position: absolute; left: 0; top: 3px; width: 1px; height: 28px; background: rgba(255,255,255,0.2);
+  }
+  .hero-stat b { display: block; font-size: 20px; font-weight: 700; line-height: 1.2; font-family: "DIN Alternate", sans-serif; }
+  .hero-stat span { font-size: 10px; color: rgba(255,255,255,0.78); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(31, 61, 54, 0.05); padding: 14px; margin-bottom: 12px;
+  }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; }
+  .sec-title { font-size: 15px; font-weight: 600; position: relative; padding-left: 10px; }
+  .sec-title::before {
+    content: ""; position: absolute; left: 0; top: 5px; width: 3px; height: 13px; border-radius: 3px;
+    background: linear-gradient(180deg, #4fc4a5, #2fa98c);
+  }
+  .sec-more { font-size: 11px; color: var(--ink-3); cursor: pointer; }
+
+  .mgr-card { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; }
+  .mgr-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px; font-weight: 600; flex: 0 0 auto;
+  }
+  .avatar.sm { width: 32px; height: 32px; font-size: 12.5px; }
+  .mgr-main { margin-left: 10px; min-width: 0; }
+  .mgr-line { display: flex; align-items: center; gap: 7px; }
+  .mgr-name { font-size: 14px; font-weight: 600; }
+  .mgr-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+  .tag {
+    display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 5px;
+    font-size: 9.5px; white-space: nowrap;
+  }
+  .tag-green { color: var(--primary-deep); background: var(--primary-soft); }
+  .tag-warn { color: #a5711f; background: var(--warn-soft); }
+  .tag-danger { color: #b04a3d; background: var(--danger-soft); }
+  .tag-info { color: #3b6fd0; background: var(--info-soft); }
+  .tag-gray { color: var(--ink-2); background: #f2f6f4; }
+  .mgr-btn, .leader-btn {
+    height: 30px; padding: 0 15px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--primary-deep); background: var(--primary-soft);
+    border: 1px solid rgba(47, 169, 140, 0.2); cursor: pointer; flex: 0 0 auto;
+  }
+
+  .qa-grid { display: flex; flex-wrap: wrap; }
+  .qa-item { width: 25%; padding: 8px 0 4px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .qa-icon {
+    position: relative; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; font-size: 15px; font-weight: 600; margin-bottom: 6px;
+  }
+  .qa-label { font-size: 11px; color: var(--ink-2); }
+  .qa-badge-num {
+    position: absolute; right: -5px; top: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+    background: var(--danger); color: #fff; font-size: 9.5px; line-height: 17px; text-align: center;
+    border: 2px solid #fff;
+  }
+
+  .todo-item { display: flex; align-items: center; padding: 11px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .todo-item:first-of-type { border-top: none; }
+  .todo-main { flex: 1; min-width: 0; margin-right: 8px; }
+  .todo-title { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .todo-meta { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-3); }
+  .todo-go {
+    height: 27px; padding: 0 13px; border-radius: 14px; font-size: 11.5px; color: #fff;
+    background: linear-gradient(135deg, #45c2a3, #2fa98c); display: flex; align-items: center; flex: 0 0 auto;
+  }
+
+  .pick-row { display: flex; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .pick-row:first-of-type { border-top: none; }
+  .pick-icon {
+    width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 600; margin-right: 10px; flex: 0 0 auto;
+  }
+  .pick-five { background: var(--warn-soft); color: #a5711f; }
+  .pick-share { background: var(--info-soft); color: #3b6fd0; }
+  .pick-main { flex: 1; min-width: 0; margin-right: 8px; }
+  .pick-name { display: block; font-size: 13px; }
+  .pick-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+
+  .pub-row { display: flex; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .pub-row:first-of-type { border-top: none; }
+  .pub-row-main { flex: 1; min-width: 0; margin: 0 8px; }
+  .pub-row-title { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pub-row-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+
+  .arrow { width: 7px; height: 7px; border-top: 1.5px solid #c6d3ce; border-right: 1.5px solid #c6d3ce; transform: rotate(45deg); flex: 0 0 auto; }
+
+  /* ---------------- 技术课 ---------------- */
+  .course-head { background: linear-gradient(135deg, #fff 0%, #f5fbf8 100%); }
+  .course-head-top { display: flex; align-items: center; justify-content: space-between; }
+  .course-title { font-size: 16px; font-weight: 600; }
+  .course-sub { display: block; margin-top: 4px; font-size: 10.5px; color: var(--ink-3); line-height: 1.6; }
+  .course-total { text-align: center; padding-left: 12px; border-left: 1px solid var(--line); }
+  .course-total b { display: block; font-size: 21px; color: var(--primary); font-family: "DIN Alternate", sans-serif; }
+  .course-total span { font-size: 10px; color: var(--ink-3); }
+  .course-rule { margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: #f5f9f7; font-size: 10.5px; color: var(--ink-2); }
+
+  .rank-row { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-badge {
+    width: 23px; height: 23px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--ink-3); background: #f1f6f3; flex: 0 0 auto;
+  }
+  .rank-1 { background: linear-gradient(135deg, #f3d07a, #e2b24a); color: #fff; }
+  .rank-2 { background: linear-gradient(135deg, #c6d5dd, #a6b6c0); color: #fff; }
+  .rank-3 { background: linear-gradient(135deg, #dca87c, #c98f62); color: #fff; }
+  .rank-main { flex: 1; min-width: 0; margin: 0 9px; }
+  .rank-name { display: block; font-size: 13px; }
+  .rank-desc { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); }
+  .score { font-family: "DIN Alternate", sans-serif; font-size: 17px; font-weight: 700; }
+  .score-plus { color: var(--primary-deep); }
+  .score-minus { color: var(--danger); }
+
+  .cell { display: flex; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+  .cell:last-child { border-bottom: none; }
+  .cell-icon {
+    width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; margin-right: 10px; flex: 0 0 auto;
+  }
+  .cell-main { flex: 1; min-width: 0; }
+  .cell-title { display: block; font-size: 13px; }
+  .cell-desc { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell-value { font-size: 10.5px; color: var(--ink-3); margin-right: 6px; }
+  .lesson-tag { margin-left: 6px; }
+  .lesson-score { font-size: 13px; font-weight: 600; color: var(--primary-deep); font-family: "DIN Alternate", sans-serif; margin-right: 2px; }
+
+  /* ---------------- 任务 ---------------- */
+  .summary { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #fff, #f7fcfa); padding: 13px 14px; }
+  .summary-title { display: block; font-size: 15px; font-weight: 600; }
+  .summary-sub { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-3); }
+  .summary-side { text-align: center; padding-left: 12px; border-left: 1px solid var(--line); }
+  .summary-side b { display: block; font-size: 22px; color: var(--primary); font-family: "DIN Alternate", sans-serif; line-height: 1.1; }
+  .summary-side span { font-size: 10px; color: var(--ink-3); }
+
+  .chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; height: 29px; padding: 0 12px; border-radius: 15px; background: #fff;
+    border: 1px solid var(--line); color: var(--ink-2); font-size: 11.5px; cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chip.on { background: linear-gradient(135deg, #45c2a3, #2fa98c); border-color: transparent; color: #fff; }
+  .chip em { font-style: normal; opacity: 0.8; font-size: 10px; }
+
+  .tcard { padding: 13px; cursor: pointer; }
+  .tcard-head { display: flex; align-items: center; justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; height: 19px; padding: 0 8px; border-radius: 10px; font-size: 10px; }
+  .pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin-right: 4px; opacity: 0.7; }
+  .pill-submitted { color: #3b6fd0; background: var(--info-soft); }
+  .pill-doing { color: var(--primary-deep); background: var(--primary-soft); }
+  .pill-pending { color: #a5711f; background: var(--warn-soft); }
+  .pill-done { color: var(--ink-2); background: #f0f4f2; }
+  .pill-returned { color: #b04a3d; background: var(--danger-soft); }
+  .prio { margin-left: 6px; font-size: 9.5px; padding: 1px 6px; border-radius: 4px; }
+  .prio-high { color: #b04a3d; background: var(--danger-soft); }
+  .prio-mid { color: #a5711f; background: var(--warn-soft); }
+  .prio-low { color: var(--ink-2); background: #f2f6f4; }
+  .tcard-due { font-size: 10.5px; color: var(--ink-3); }
+  .tcard-due.over { color: var(--danger); }
+  .tcard-title { display: block; margin-top: 9px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+  .tcard-meta { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--ink-3); }
+  .tcard-foot {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 11px; padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .tcard-from { font-size: 10px; color: var(--ink-3); }
+  .mini-btn {
+    height: 26px; padding: 0 13px; border-radius: 13px; font-size: 11px; display: flex; align-items: center;
+  }
+  .mini-primary { color: #fff; background: linear-gradient(135deg, #45c2a3, #2fa98c); }
+  .mini-plain { color: var(--ink-3); background: #f4f8f6; border: 1px solid var(--line); }
+
+  /* ---------------- 我的 ---------------- */
+  .profile-card { background: linear-gradient(135deg, #fff 0%, #f4fbf8 100%); }
+  .profile-top { display: flex; align-items: center; }
+  .profile-main { flex: 1; min-width: 0; margin-left: 12px; }
+  .profile-line { display: flex; align-items: center; gap: 7px; }
+  .profile-name { font-size: 18px; font-weight: 700; }
+  .profile-desc { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-2); }
+  .profile-intro { display: block; margin-top: 3px; font-size: 10px; color: var(--ink-3); line-height: 1.6; }
+  .stat-strip { display: flex; border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 2px; background: #fafdfc; margin-top: 13px; }
+  .stat-cell { flex: 1; text-align: center; position: relative; }
+  .stat-cell + .stat-cell::before { content: ""; position: absolute; left: 0; top: 3px; width: 1px; height: 26px; background: var(--line-soft); }
+  .stat-cell b { display: block; font-size: 17px; font-weight: 700; font-family: "DIN Alternate", sans-serif; }
+  .stat-cell span { font-size: 9.5px; color: var(--ink-3); }
+  .leader-card { padding: 13px 14px; }
+  .leader-top { display: flex; align-items: center; }
+  .leader-main { flex: 1; min-width: 0; margin-left: 9px; }
+  .leader-name { font-size: 14px; font-weight: 600; }
+  .leader-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+  .leader-meta { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line-soft); font-size: 10px; color: var(--ink-3); }
+  .ic-blue { background: var(--info-soft); color: #3b6fd0; }
+  .ic-green { background: var(--primary-soft); color: #21866e; }
+  .ic-purple { background: #f3effc; color: #7059c9; }
+  .ic-warn { background: var(--warn-soft); color: #a5711f; }
+  .ic-cyan { background: #e9f4fb; color: #2f7fa8; }
+  .ic-gray { background: #f2f6f4; color: var(--ink-2); }
+
+  /* ---------------- 发布 / 选取 / 项目 ---------------- */
+  .note { padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-deep); font-size: 10.5px; line-height: 1.7; margin-bottom: 11px; }
+  .note-warn { background: var(--warn-soft); color: #a5711f; }
+  .pub-card { padding: 13px; }
+  .pub-head { display: flex; align-items: center; justify-content: space-between; }
+  .pub-date { font-size: 10px; color: var(--ink-3); }
+  .pub-title { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+  .pub-text { display: block; margin-top: 6px; font-size: 11px; color: var(--ink-2); line-height: 1.7; }
+  .pub-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .pub-foot span { font-size: 10px; color: var(--ink-3); }
+  .pub-detail { margin-top: 8px; padding: 9px 10px; border-radius: 9px; background: #f6faf8; font-size: 10.5px; color: var(--ink-2); line-height: 1.9; }
+
+  .seg { display: flex; padding: 3px; background: #edf3f0; border-radius: 11px; margin-bottom: 11px; }
+  .seg-item { flex: 1; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+  .seg-item.on { background: #fff; color: var(--primary-deep); font-weight: 600; box-shadow: 0 3px 8px rgba(31, 61, 54, 0.08); }
+
+  .person-row { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+  .person-row:last-child { border-bottom: none; }
+  .person-main { flex: 1; min-width: 0; margin-left: 10px; }
+  .person-name { display: block; font-size: 13px; }
+  .person-desc { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .radio { width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid #cbd8d3; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+  .radio.on { border-color: var(--primary); background: var(--primary); }
+  .radio.on::after { content: ""; width: 8px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translateY(-1px); }
+  .history-row { display: flex; align-items: flex-start; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); }
+  .history-row:last-child { border-bottom: none; }
+  .history-main { flex: 1; min-width: 0; margin-left: 9px; }
+  .history-line { display: flex; align-items: center; justify-content: space-between; }
+  .history-name { font-size: 13px; font-weight: 500; }
+  .history-seq { font-size: 9.5px; color: var(--primary-deep); background: var(--primary-soft); border-radius: 4px; padding: 1px 6px; }
+  .history-topic { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-2); }
+  .history-meta { display: block; margin-top: 3px; font-size: 9.5px; color: var(--ink-3); }
+
+  .pj-head { display: flex; align-items: center; justify-content: space-between; }
+  .pj-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .pj-main { margin-left: 9px; min-width: 0; }
+  .pj-name { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pj-sub { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); }
+  .pj-desc { display: block; margin-top: 8px; font-size: 11px; color: var(--ink-2); line-height: 1.7; }
+  .pj-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 10px; color: var(--ink-3); }
+  .pj-score { font-size: 12px; font-weight: 600; color: var(--primary-deep); }
+  .pj-wait { color: var(--warn); font-weight: 500; }
+
+  /* ---------------- 详情 / 聊天 ---------------- */
+  .detail-top { display: flex; align-items: center; justify-content: space-between; }
+  .detail-title { display: block; margin-top: 9px; font-size: 17px; font-weight: 600; line-height: 1.5; }
+  .detail-sub { display: block; margin-top: 5px; font-size: 10.5px; color: var(--ink-3); }
+  .info-grid { display: flex; flex-wrap: wrap; margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+  .info-cell { width: 50%; padding: 6px 0; }
+  .info-cell span { display: block; font-size: 10px; color: var(--ink-3); }
+  .info-cell b { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }
+  .req-item { display: flex; align-items: flex-start; padding: 4px 0; font-size: 11.5px; color: var(--ink-2); line-height: 1.7; }
+  .req-index {
+    width: 16px; height: 16px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-deep);
+    font-size: 9px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin: 3px 7px 0 0;
+  }
+  .timeline { padding-left: 3px; }
+  .tl-item { position: relative; padding: 0 0 13px 17px; border-left: 1px solid var(--line); }
+  .tl-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .tl-dot { position: absolute; left: -5px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); }
+  .tl-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .tl-action { font-size: 12px; }
+  .tl-actor { font-size: 9.5px; color: var(--ink-3); margin-left: 4px; }
+  .tl-time { font-size: 9.5px; color: var(--ink-3); }
+  .tl-note { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-2); line-height: 1.7; }
+  .btn-row { display: flex; gap: 9px; }
+  .btn {
+    flex: 1; height: 40px; border-radius: 11px; border: none; font-size: 13.5px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-primary { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; box-shadow: 0 8px 18px rgba(47,169,140,0.26); }
+  .btn-danger { background: var(--danger-soft); color: #b04a3d; border: 1px solid rgba(217,106,92,0.22); }
+  .bottom-bar {
+    flex: 0 0 auto; padding: 9px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,0.97); border-top: 1px solid var(--line);
+  }
+  .bottom-bar.hidden { display: none; }
+
+  .chat { display: flex; flex-direction: column; height: 100%; margin: -8px -18px -24px; }
+  .chat-peer { display: flex; align-items: center; padding: 9px 14px; background: rgba(255,255,255,0.92); border-bottom: 1px solid var(--line); }
+  .chat-peer-main { flex: 1; min-width: 0; margin-left: 9px; }
+  .chat-peer-line { display: flex; align-items: center; gap: 6px; }
+  .chat-peer-name { font-size: 13.5px; font-weight: 600; }
+  .chat-peer-desc { display: block; margin-top: 1px; font-size: 10px; color: var(--ink-3); }
+  .chat-peer-hint { font-size: 9.5px; color: var(--ink-3); background: #f2f6f4; padding: 3px 7px; border-radius: 8px; }
+  .chat-list { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px 4px; scrollbar-width: none; }
+  .chat-list::-webkit-scrollbar { display: none; }
+  .chat-day { text-align: center; margin: 5px 0 10px; font-size: 9.5px; color: #9fafaa; }
+  .msg-row { display: flex; align-items: flex-start; margin-bottom: 13px; }
+  .msg-row.mine { flex-direction: row-reverse; }
+  .msg-body { max-width: 72%; margin: 0 8px; display: flex; flex-direction: column; }
+  .msg-row.mine .msg-body { align-items: flex-end; }
+  .bubble { padding: 9px 11px; font-size: 12.5px; line-height: 1.6; word-break: break-word; }
+  .bubble-other { background: #fff; border-radius: 3px 12px 12px 12px; box-shadow: 0 4px 12px rgba(31,61,54,0.05); }
+  .bubble-mine { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; border-radius: 12px 3px 12px 12px; }
+  .msg-time { margin-top: 3px; font-size: 9px; color: #a6b5b0; }
+  .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+  .chat-input {
+    flex: 1; height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: #f4f8f6;
+    font-size: 12.5px; outline: none; color: var(--ink);
+  }
+  .chat-send { width: 56px; height: 36px; border-radius: 18px; background: #eef3f1; color: #a9bab5; font-size: 12.5px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .chat-send.on { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 8px);
+    background: rgba(31, 46, 42, 0.86); color: #fff; font-size: 12px; padding: 9px 16px; border-radius: 10px;
+    opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 40; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1020px) {
+    .stage { flex-direction: column; gap: 28px; }
+    .side { width: 100%; max-width: 390px; order: 2; }
+    .side h1 { font-size: 24px; }
+    body { padding: 24px 16px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <div class="brand">指尖双体</div>
+    <h1>技术主管<br /><span>操作端</span></h1>
+    <p class="lead">直属领导为部门经理，负责技术课加分、学情表与博客表发布、课前五分钟与技术串讲人员选取、下属任务发布与验收、实战项目收取。</p>
+    <ul class="points">
+      <li><span class="dot">课</span><span><b>技术课加分</b>：按课次录入加减分，实时生成总榜与单节排名。</span></li>
+      <li><span class="dot">选</span><span><b>人员选取</b>：参加过课前五分钟或技术串讲的职员自动移出候选，不再重复。</span></li>
+      <li><span class="dot">任</span><span><b>任务闭环</b>：发布给下属，提交后在此验收通过或退回修改。</span></li>
+      <li><span class="dot">项</span><span><b>项目收取</b>：查看交付附件，评分与评语同步到职员端。</span></li>
+    </ul>
+    <div class="hint">页面可点击交互：切换 tab、查看课次、验收任务、选取人员、发消息</div>
+  </aside>
+
+  <div class="phone">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="right"><span>5G</span><span>100%</span></span>
+    </div>
+    <div class="navbar">
+      <button class="nav-back" id="back">‹</button>
+      <span id="navTitle">技术主管工作台</span>
+    </div>
+    <div class="screen" id="screen"></div>
+    <div class="bottom-bar hidden" id="bottomBar"></div>
+    <div class="tabbar" id="tabbar"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ME = { name: "钱技术", initial: "钱", color: "#2FA98C", dept: "技术部", empNo: "E005" };
+  var MANAGER = { name: "孙部门", role: "部门经理", dept: "部门管理部", color: "#E0A03C", initial: "孙", mobile: "138000006" };
+
+  var ranking = [
+    { name: "冯职员", color: "#8B7BE8", plus: 19, minus: 0, total: 19, count: 4 },
+    { name: "郑职员", color: "#5B8DEF", plus: 18, minus: 0, total: 18, count: 4 },
+    { name: "林职员", color: "#3FA9C9", plus: 16, minus: 0, total: 16, count: 4 },
+    { name: "韩职员", color: "#45B39D", plus: 15, minus: 0, total: 15, count: 4 },
+    { name: "蒋职员", color: "#E27BA0", plus: 9, minus: -1, total: 8, count: 4 }
+  ];
+
+  var lessons = [
+    { id: "l13", seq: 13, no: "第 13 期", title: "项目复盘方法", topic: "复盘四步法 / 行动项跟踪", date: "2026-12-23 18:30", status: "upcoming", plus: 0 },
+    { id: "l12", seq: 12, no: "第 12 期", title: "组件化与设计系统", topic: "基础组件 / 主题变量 / 复用", date: "2026-12-16 18:30", status: "ended", plus: 21 },
+    { id: "l11", seq: 11, no: "第 11 期", title: "接口联调与异常处理", topic: "错误码 / 重试 / 兜底", date: "2026-12-09 18:30", status: "ended", plus: 20 },
+    { id: "l10", seq: 10, no: "第 10 期", title: "小程序性能优化实战", topic: "首屏加载 / 分包 / 长列表", date: "2026-12-02 18:30", status: "ended", plus: 21 },
+    { id: "l9", seq: 9, no: "第 9 期", title: "代码规范与评审要点", topic: "提交规范 / 评审清单", date: "2026-11-25 18:30", status: "ended", plus: 14 }
+  ];
+
+  var lessonDetail = {
+    l12: {
+      records: [
+        { name: "韩职员", color: "#45B39D", delta: 6, reason: "组件测试用例覆盖到位", time: "12-16 20:14" },
+        { name: "林职员", color: "#3FA9C9", delta: 5, reason: "数据层封装示例清晰", time: "12-16 20:06" },
+        { name: "郑职员", color: "#5B8DEF", delta: 4, reason: "组件拆分方案可直接复用", time: "12-16 19:58" },
+        { name: "冯职员", color: "#8B7BE8", delta: 3, reason: "样式变量整理完整", time: "12-16 19:52" },
+        { name: "蒋职员", color: "#E27BA0", delta: 3, reason: "交互一致性检查细致", time: "12-16 19:47" }
+      ]
+    }
+  };
+
+  var tasks = [
+    {
+      id: "t1", title: "技术课第 13 期课件与练习题准备", type: "技术课", priority: "高", status: "submitted",
+      assignee: "郑职员", due: "今天截止", no: "RW20261219-1", created: "12-19 09:20",
+      desc: "按第 13 期「项目复盘方法」主题准备课件与课后练习，课件需包含案例与讨论题。",
+      reqs: ["课件页数控制在 20 页以内", "配 2 个真实项目复盘案例", "练习题不少于 5 题并附参考答案"],
+      deliver: "课件 18 页，含两个项目案例与 6 道练习题，参考答案已附在最后两页。",
+      logs: [
+        { action: "发布任务", actor: "钱技术", time: "12-19 09:20" },
+        { action: "接收任务", actor: "下属", time: "12-19 11:10" },
+        { action: "提交交付", actor: "下属", time: "12-21 15:40", note: "课件 18 页，含两个项目案例与 6 道练习题。" }
+      ]
+    },
+    {
+      id: "t2", title: "小程序登录态异常排查", type: "线上问题", priority: "高", status: "submitted",
+      assignee: "冯职员", due: "还剩 1 天", no: "RW20261220-2", created: "12-20 10:05",
+      desc: "部分用户反馈重新进入小程序需要再次登录，排查缓存与 token 刷新逻辑，给出结论与修复方案。",
+      reqs: ["复现路径与影响范围写清楚", "给出根因分析", "修复方案需评估回归风险"],
+      deliver: "已定位为 token 刷新失败后未清理本地缓存，修复分支已提交，回归用例 4 条通过。",
+      logs: [
+        { action: "发布任务", actor: "钱技术", time: "12-20 10:05" },
+        { action: "接收任务", actor: "下属", time: "12-20 10:30" },
+        { action: "提交交付", actor: "下属", time: "12-21 14:20", note: "已定位为 token 刷新失败后未清理本地缓存。" }
+      ]
+    },
+    {
+      id: "t3", title: "实战项目「门店巡检」接口联调", type: "实战项目", priority: "中", status: "submitted",
+      assignee: "林职员", due: "还剩 2 天", no: "RW20261219-3", created: "12-19 14:00",
+      desc: "完成门店巡检小程序与管理端的接口联调，覆盖巡检计划、任务下发与结果回传三条链路。",
+      reqs: ["联调用例逐条记录结果", "异常场景需覆盖超时与重复提交", "联调完成后输出接口说明"],
+      deliver: "三条链路全部联调通过，异常场景补充 6 条，接口说明已更新到文档。",
+      logs: [
+        { action: "发布任务", actor: "钱技术", time: "12-19 14:00" },
+        { action: "接收任务", actor: "下属", time: "12-19 14:26" },
+        { action: "提交交付", actor: "下属", time: "12-21 11:05", note: "三条链路全部联调通过。" }
+      ]
+    },
+    {
+      id: "t4", title: "测试用例补充（技术课作业模块）", type: "质量保障", priority: "中", status: "doing",
+      assignee: "韩职员", due: "还剩 3 天", no: "RW20261219-4", created: "12-19 16:20",
+      desc: "针对技术课作业提交、批改与统计三个环节补充测试用例，重点关注边界数据。",
+      reqs: ["覆盖提交与撤回场景", "补充空数据与超长文本用例", "用例需可直接执行"],
+      deliver: "", logs: []
+    },
+    {
+      id: "t5", title: "设计规范文档 v2 校对", type: "文档", priority: "低", status: "doing",
+      assignee: "蒋职员", due: "还剩 4 天", no: "RW20261220-5", created: "12-20 09:40",
+      desc: "校对设计规范 v2 中的颜色、间距与组件用法，标注过期内容并给出修改建议。",
+      reqs: ["逐条核对颜色与间距数值", "标注需废弃的旧组件", "保留修订痕迹"],
+      deliver: "", logs: []
+    },
+    {
+      id: "t6", title: "技术课签到表整理", type: "技术课", priority: "低", status: "pending",
+      assignee: "冯职员", due: "还剩 3 天", no: "RW20261220-6", created: "12-20 11:15",
+      desc: "整理第 9 至 12 期技术课签到表，核对请假记录后归档。",
+      reqs: ["按课次分表整理", "请假需有记录支撑", "归档到部门共享目录"],
+      deliver: "", logs: []
+    },
+    {
+      id: "t7", title: "线上日志巡检与周报", type: "运维", priority: "中", status: "done",
+      assignee: "郑职员", due: "已完成", no: "RW20261215-7", created: "12-15 09:00",
+      desc: "完成本周线上日志巡检，汇总错误分布与慢接口，形成周报。",
+      reqs: ["错误日志按模块归类", "慢接口取 P95 数据", "周报不超过两页"],
+      deliver: "本周错误量下降 12%，两个慢接口已提优化单，周报已发部门群。",
+      logs: [
+        { action: "发布任务", actor: "钱技术", time: "12-15 09:00" },
+        { action: "接收任务", actor: "下属", time: "12-15 09:12" },
+        { action: "提交交付", actor: "下属", time: "12-19 17:30" },
+        { action: "验收通过", actor: "钱技术", time: "12-19 18:10", note: "数据完整，结论清晰，通过。" }
+      ]
+    },
+    {
+      id: "t8", title: "实战项目「物料台账」代码评审", type: "实战项目", priority: "高", status: "returned",
+      assignee: "韩职员", due: "还剩 2 天", no: "RW20261216-8", created: "12-16 10:20",
+      desc: "对物料台账管理端做一次完整代码评审，输出问题清单与修改建议。",
+      reqs: ["覆盖数据层与页面逻辑", "问题按严重程度分级", "给出可执行的修改建议"],
+      deliver: "已评审 12 个文件，整理问题 9 条。",
+      logs: [
+        { action: "发布任务", actor: "钱技术", time: "12-16 10:20" },
+        { action: "接收任务", actor: "下属", time: "12-16 10:44" },
+        { action: "提交交付", actor: "下属", time: "12-20 16:10", note: "已评审 12 个文件，整理问题 9 条。" },
+        { action: "退回修改", actor: "钱技术", time: "12-20 18:05", note: "问题清单缺少复现路径，修改建议也偏笼统，请补充后重新提交。" }
+      ]
+    }
+  ];
+
+  var publishes = [
+    { type: "study", typeName: "学情表", title: "技术部第 12 周学情表", period: "第 12 周", date: "12-19", read: 18, scope: "技术部 · 5 人", summary: "本周技术课到课 5 人，课堂练习全部提交；加分集中在组件拆分与用例设计，蒋职员课堂练习需补交。", topics: ["技术课第 12 期到课情况", "课堂练习提交与质量", "本周加分与待改进项", "下周技术课预习要求"] },
+    { type: "blog", typeName: "博客表", title: "技术部第 12 周博客表", period: "第 12 周", date: "12-19", read: 26, scope: "技术部 · 5 人", summary: "本周共收博客 5 篇，其中 3 篇纳入部门知识库；郑职员的启动优化复盘阅读量最高。", topics: ["本周博客收录清单", "优质文章推荐与点评", "知识库归档情况", "下周写作主题建议"] },
+    { type: "study", typeName: "学情表", title: "技术部第 11 周学情表", period: "第 11 周", date: "12-12", read: 21, scope: "技术部 · 5 人", summary: "第 11 周技术课围绕接口联调展开，课堂互动充分，异常场景清单已沉淀为部门文档。", topics: ["技术课第 11 期到课情况", "联调问题汇总", "加分记录说明", "待跟进事项"] },
+    { type: "blog", typeName: "博客表", title: "技术部第 11 周博客表", period: "第 11 周", date: "12-12", read: 23, scope: "技术部 · 5 人", summary: "本周博客主题为「异常处理」，共收 5 篇，均已完成互评。", topics: ["博客收录清单", "互评结果", "优秀段落摘录", "下周主题"] },
+    { type: "study", typeName: "学情表", title: "技术部第 10 周学情表", period: "第 10 周", date: "12-05", read: 19, scope: "技术部 · 5 人", summary: "第 10 周聚焦性能优化，课后作业 5 人全部完成，冯职员的优化方案已在项目中落地。", topics: ["到课与作业情况", "课堂表现记录", "加分说明", "下周安排"] }
+  ];
+
+  var picks = {
+    five: {
+      name: "课前五分钟",
+      next: "第 12 期",
+      candidates: [
+        { id: 13, name: "林职员", color: "#3FA9C9", intro: "后端开发，负责接口设计与数据服务" },
+        { id: 14, name: "韩职员", color: "#45B39D", intro: "测试工程师，负责用例设计与发布验证" },
+        { id: 15, name: "蒋职员", color: "#E27BA0", intro: "产品设计，负责交互稿与需求梳理" }
+      ],
+      excluded: [
+        { name: "郑职员", color: "#5B8DEF", seq: "第 10 期", date: "12-02", topic: "小程序启动慢？我做了三处改造" },
+        { name: "冯职员", color: "#8B7BE8", seq: "第 11 期", date: "12-09", topic: "接口异常时，页面应该怎么兜底" }
+      ],
+      history: [
+        { name: "冯职员", color: "#8B7BE8", seq: "第 11 期", topic: "接口异常时，页面应该怎么兜底", date: "2026-12-09" },
+        { name: "郑职员", color: "#5B8DEF", seq: "第 10 期", topic: "小程序启动慢？我做了三处改造", date: "2026-12-02" }
+      ]
+    },
+    share: {
+      name: "技术串讲",
+      next: "第 9 期",
+      candidates: [
+        { id: 8, name: "郑职员", color: "#5B8DEF", intro: "研发工程师，负责小程序与内部工具开发" },
+        { id: 9, name: "冯职员", color: "#8B7BE8", intro: "前端开发，负责管理端页面与数据看板" },
+        { id: 14, name: "韩职员", color: "#45B39D", intro: "测试工程师，负责用例设计与发布验证" },
+        { id: 15, name: "蒋职员", color: "#E27BA0", intro: "产品设计，负责交互稿与需求梳理" }
+      ],
+      excluded: [
+        { name: "林职员", color: "#3FA9C9", seq: "第 8 期", date: "11-25", topic: "组件库在业务里的复用边界" }
+      ],
+      history: [
+        { name: "林职员", color: "#3FA9C9", seq: "第 8 期", topic: "组件库在业务里的复用边界", date: "2026-11-25" }
+      ]
+    }
+  };
+
+  var projects = [
+    { id: "pr1", name: "门店巡检小程序（一期）", submitter: "郑职员", color: "#5B8DEF", time: "12-20 17:40", status: "waiting", type: "实战项目", files: 3, desc: "完成巡检计划、扫码打卡与结果回传三条主链路，已通过自测。" },
+    { id: "pr2", name: "物料台账管理端", submitter: "林职员", color: "#3FA9C9", time: "12-19 16:20", status: "waiting", type: "实战项目", files: 2, desc: "实现物料出入库、库存预警与台账导出，页面已按设计稿还原。" },
+    { id: "pr3", name: "技术课作业批改工具", submitter: "冯职员", color: "#8B7BE8", time: "12-18 20:10", status: "waiting", type: "内部工具", files: 2, desc: "支持作业批量导入、自动评分与结果导出，已在第 12 期技术课试用。" },
+    { id: "pr4", name: "内部工单看板", submitter: "韩职员", color: "#45B39D", time: "12-13 15:30", status: "done", type: "内部工具", files: 2, score: 88, desc: "工单流转看板，支持状态筛选、超时提醒与统计。" }
+  ];
+
+  var msgs = [
+    { from: "peer", text: "钱技术，本周技术课的学情表记得周五前发我一份。", time: "14:06" },
+    { from: "me", text: "好的孙经理，第 12 周学情表已经整理好，附了加分记录和待改进项。", time: "14:20" },
+    { from: "peer", text: "收到，我看下。另外那两个实战项目收取进度怎么样？", time: "14:46" },
+    { from: "me", text: "门店巡检和物料台账都已提交，这两天完成验收并给评分。", time: "14:54" },
+    { from: "peer", text: "好。下周技术串讲安排谁？参加过的那几位就先不重复了。", time: "16:38" }
+  ];
+
+  var state = {
+    view: "home",
+    taskFilter: "submitted",
+    pickKind: "five",
+    pickSelected: 13,
+    pickTopic: "",
+    expanded: "",
+    messages: msgs.slice(),
+    draft: "",
+    typing: false,
+    taskMap: {}
+  };
+
+  tasks.forEach(function (t) { state.taskMap[t.id] = JSON.parse(JSON.stringify(t)); });
+
+  var screen = document.getElementById("screen");
+  var navTitle = document.getElementById("navTitle");
+  var backBtn = document.getElementById("back");
+  var tabbar = document.getElementById("tabbar");
+  var bottomBar = document.getElementById("bottomBar");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
+
+  var TITLES = {
+    home: "技术主管工作台",
+    course: "技术课加分统计",
+    tasks: "任务管理",
+    mine: "我的",
+    lesson: "课次加分详情",
+    task: "任务详情",
+    publish: "学情表与博客表",
+    pick: "人员选取",
+    project: "实战项目收取",
+    chat: "联系 孙部门"
+  };
+
+  var TAB_VIEWS = ["home", "course", "tasks", "mine"];
+
+  function renderTabs() {
+    var submitted = tasks.filter(function (t) { return t.status === "submitted"; }).length;
+    var items = [
+      { key: "home", label: "工作台", icon: "工" },
+      { key: "course", label: "技术课", icon: "课" },
+      { key: "tasks", label: "任务", icon: "任", badge: submitted },
+      { key: "mine", label: "我的", icon: "我" }
+    ];
+    tabbar.innerHTML = items.map(function (item) {
+      return '<button class="tab ' + (state.view === item.key ? "on" : "") + '" data-tab="' + item.key + '">' +
+        '<span class="ic">' + item.icon + "</span>" +
+        (item.badge ? '<span class="badge">' + item.badge + "</span>" : "") +
+        "<span>" + item.label + "</span></button>";
+    }).join("");
+    tabbar.classList.toggle("hidden", TAB_VIEWS.indexOf(state.view) === -1);
+  }
+
+  /* ---------------- 画面 ---------------- */
+  function viewHome() {
+    var submitted = tasks.filter(function (t) { return t.status === "submitted"; });
+    var quick = [
+      { key: "course", label: "技术课加分", icon: "课", bg: "#E7F5F0", color: "#21866E" },
+      { key: "study", label: "学情表", icon: "学", bg: "#EDF3FE", color: "#3B6FD0" },
+      { key: "blog", label: "博客表", icon: "博", bg: "#F3EFFC", color: "#7059C9" },
+      { key: "pick", label: "人员选取", icon: "选", bg: "#FCF3E3", color: "#A5711F" },
+      { key: "task", label: "发布任务", icon: "派", bg: "#FCEEEB", color: "#B04A3D" },
+      { key: "project", label: "项目收取", icon: "收", bg: "#E9F4FB", color: "#2F7FA8" }
+    ];
+
+    var html = "";
+    html += '<div class="hero">' +
+      '<div class="hero-top">' +
+        '<div class="hero-avatar">钱</div>' +
+        '<div class="hero-main">' +
+          '<div class="hero-hello">下午好 · 技术条线</div>' +
+          '<div class="hero-name">钱技术</div>' +
+          '<div class="hero-sub">技术部 · 技术主管 · 工号 E005</div>' +
+        "</div>" +
+        '<div class="hero-role">技术主管</div>' +
+      "</div>" +
+      '<div class="hero-stats">' +
+        '<div class="hero-stat" data-go="tasks"><b>' + submitted.length + '</b><span>待验收</span></div>' +
+        '<div class="hero-stat" data-go="project"><b>3</b><span>待收项目</span></div>' +
+        '<div class="hero-stat" data-go="tasks"><b>2</b><span>进行中</span></div>' +
+        '<div class="hero-stat" data-go="course"><b>5</b><span>下属职员</span></div>' +
+      "</div>" +
+    "</div>";
+
+    html += '<div class="card mgr-card">' +
+      '<div class="mgr-left">' +
+        '<div class="avatar" style="background:' + MANAGER.color + '">孙</div>' +
+        '<div class="mgr-main">' +
+          '<div class="mgr-line"><span class="mgr-name">孙部门</span><span class="tag tag-green">直属领导</span></div>' +
+          '<span class="mgr-desc">部门经理 · 部门管理部</span>' +
+        "</div>" +
+      "</div>" +
+      '<div class="mgr-btn" data-go="chat">联系</div>' +
+    "</div>";
+
+    html += '<div class="card">' +
+      '<div class="sec-head"><span class="sec-title">常用操作</span><span class="sec-more">技术课与团队事务</span></div>' +
+      '<div class="qa-grid">' +
+      quick.map(function (q) {
+        return '<div class="qa-item" data-quick="' + q.key + '">' +
+          '<span class="qa-icon" style="background:' + q.bg + ";color:" + q.color + '">' + q.icon +
+          (q.key === "task" ? '<span class="qa-badge-num">3</span>' : "") +
+          (q.key === "project" ? '<span class="qa-badge-num">3</span>' : "") +
+          "</span>" +
+          '<span class="qa-label">' + q.label + "</span></div>";
+      }).join("") +
+      "</div>" +
+    "</div>";
+
+    html += '<div class="card">' +
+      '<div class="sec-head"><span class="sec-title">待我验收</span><span class="sec-more" data-go="tasks">共 ' + submitted.length + " 项</span></div>" +
+      submitted.map(function (t) {
+        return '<div class="todo-item" data-task="' + t.id + '">' +
+          '<div class="todo-main"><span class="todo-title">' + esc(t.title) + "</span>" +
+          '<span class="todo-meta">' + t.assignee + " · 已提交交付</span></div>" +
+          '<span class="todo-go">验收</span></div>';
+      }).join("") +
+    "</div>";
+
+    html += '<div class="card">' +
+      '<div class="sec-head"><span class="sec-title">人员安排</span><span class="sec-more">参加过的不再重复</span></div>' +
+      '<div class="pick-row" data-pick="five">' +
+        '<span class="pick-icon pick-five">五</span>' +
+        '<div class="pick-main"><span class="pick-name">课前五分钟 · 第 12 期</span>' +
+        '<span class="pick-desc">可选取 ' + picks.five.candidates.length + " 人 / 共 5 人</span></div>" +
+        '<span class="tag tag-green">去选取</span></div>' +
+      '<div class="pick-row" data-pick="share">' +
+        '<span class="pick-icon pick-share">讲</span>' +
+        '<div class="pick-main"><span class="pick-name">技术串讲 · 第 9 期</span>' +
+        '<span class="pick-desc">可选取 ' + picks.share.candidates.length + " 人 / 共 5 人</span></div>" +
+        '<span class="tag tag-green">去选取</span></div>' +
+    "</div>";
+
+    html += '<div class="card">' +
+      '<div class="sec-head"><span class="sec-title">最近发布</span><span class="sec-more" data-go="publish">全部记录</span></div>' +
+      publishes.slice(0, 2).map(function (p) {
+        return '<div class="pub-row" data-go="publish">' +
+          '<span class="tag ' + (p.type === "study" ? "tag-green" : "tag-info") + '">' + p.typeName + "</span>" +
+          '<div class="pub-row-main"><span class="pub-row-title">' + esc(p.title) + "</span>" +
+          '<span class="pub-row-desc">' + p.period + " · " + p.date + " 发布 · 阅读 " + p.read + "</span></div>" +
+          '<span class="arrow"></span></div>';
+      }).join("") +
+    "</div>";
+
+    return html;
+  }
+
+  function viewCourse() {
+    var html = "";
+    html += '<div class="card course-head">' +
+      '<div class="course-head-top">' +
+        '<div><div class="course-title">技术课加分统计</div>' +
+        '<span class="course-sub">已开 5 期 · 学员 5 人 · 榜首 冯职员</span></div>' +
+        '<div class="course-total"><b>+77</b><span>累计加分</span></div>' +
+      "</div>" +
+      '<div class="course-rule">加分口径：课堂表现、练习完成、分享质量；单次录入范围 -10 至 +10 分</div>' +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">加分总榜</span><span class="sec-more">按累计得分排序</span></div>';
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      ranking.map(function (r, i) {
+        var medal = i < 3 ? "rank-" + (i + 1) : "";
+        return '<div class="rank-row">' +
+          '<span class="rank-badge ' + medal + '">' + (i + 1) + "</span>" +
+          '<span class="avatar sm" style="background:' + r.color + ";margin:0 9px\">" + r.name.charAt(0) + "</span>" +
+          '<div class="rank-main"><span class="rank-name">' + r.name + "</span>" +
+          '<span class="rank-desc">加分 ' + r.plus + " · 扣分 " + r.minus + " · 记录 " + r.count + " 次</span></div>" +
+          '<span class="score score-plus">+' + r.total + "</span></div>";
+      }).join("") +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">课次列表</span><span class="sec-more">点击课次录入加分</span></div>';
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      lessons.map(function (l) {
+        var ended = l.status === "ended";
+        return '<div class="cell" data-lesson="' + l.id + '">' +
+          '<span class="cell-icon" style="background:' + (ended ? "#E7F5F0" : "#FCF3E3") + ";color:" + (ended ? "#21866E" : "#A5711F") + '">' + l.seq + "</span>" +
+          '<div class="cell-main"><div class="mgr-line"><span class="cell-title">' + l.title + "</span>" +
+          '<span class="tag ' + (ended ? "tag-gray" : "tag-warn") + ' lesson-tag">' + (ended ? "已结束" : "即将开始") + "</span></div>" +
+          '<span class="cell-desc">' + l.no + " · " + l.date + " · " + l.topic + "</span></div>" +
+          '<span class="lesson-score">+' + l.plus + "</span>" +
+          '<span class="arrow"></span></div>';
+      }).join("") +
+    "</div>";
+
+    html += '<div class="note">总分只统计技术课加分与扣分记录，数据由技术主管在本端录入，学员端只读。</div>';
+    return html;
+  }
+
+  function viewLesson(id) {
+    var lesson = lessons.filter(function (l) { return l.id === id; })[0] || lessons[1];
+    var records = (lessonDetail[id] || lessonDetail.l12).records;
+    var ended = lesson.status === "ended";
+
+    var html = "";
+    html += '<div class="card course-head">' +
+      '<div class="detail-top"><span class="tag tag-green">' + lesson.no + "</span>" +
+      '<span class="pill ' + (ended ? "pill-done" : "pill-doing") + '">' + (ended ? "已结束" : "即将开始") + "</span></div>" +
+      '<span class="detail-title">' + lesson.title + "</span>" +
+      '<span class="detail-sub">' + lesson.date + " · 技术部培训室 · 90 分钟</span>" +
+      '<span class="detail-sub">主题：' + lesson.topic + "</span>" +
+      '<div class="stat-strip">' +
+        '<div class="stat-cell"><b>+' + lesson.plus + '</b><span>本节加分</span></div>' +
+        '<div class="stat-cell"><b>0</b><span>本节扣分</span></div>' +
+        '<div class="stat-cell"><b>' + records.length + '</b><span>加分记录</span></div>' +
+      "</div>" +
+    "</div>";
+
+    html += '<div class="card">' +
+      '<div class="sec-head"><span class="sec-title">录入加分</span><span class="sec-more">扣分请用负数</span></div>' +
+      '<div class="req-item" style="justify-content:space-between"><span>加分学员</span><span style="color:var(--ink)">韩职员 <span class="arrow" style="display:inline-block"></span></span></div>' +
+      '<div class="chips" style="padding-top:8px">' +
+        ["+1", "+2", "+3", "+5", "-1", "-2"].map(function (v, i) {
+          return '<span class="chip' + (i === 1 ? " on" : "") + '">' + v + "</span>";
+        }).join("") +
+      "</div>" +
+      '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.8">加分说明：课堂练习一次通过，思路清晰</div>' +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" data-toast="演示：加分已记录（小程序内会实时刷新榜单）">记录本次加分</button></div>' +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">单节排名</span><span class="sec-more">按本节合计得分</span></div>';
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      records.slice().sort(function (a, b) { return b.delta - a.delta; }).map(function (r, i) {
+        return '<div class="rank-row">' +
+          '<span class="rank-badge ' + (i < 3 ? "rank-" + (i + 1) : "") + '">' + (i + 1) + "</span>" +
+          '<span class="avatar sm" style="background:' + r.color + ';margin:0 9px">' + r.name.charAt(0) + "</span>" +
+          '<span class="rank-name" style="flex:1">' + r.name + "</span>" +
+          '<span class="score score-plus">+' + r.delta + "</span></div>";
+      }).join("") +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">加分记录</span><span class="sec-more">' + records.length + " 条</span></div>";
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      records.map(function (r) {
+        return '<div class="person-row" style="cursor:default">' +
+          '<span class="avatar sm" style="background:' + r.color + '">' + r.name.charAt(0) + "</span>" +
+          '<div class="person-main"><div class="history-line"><span class="person-name">' + r.name + "</span>" +
+          '<span class="history-meta">' + r.time + "</span></div>" +
+          '<span class="person-desc">' + r.reason + "</span></div>" +
+          '<span class="score score-plus">+' + r.delta + "</span></div>";
+      }).join("") +
+    "</div>";
+    return html;
+  }
+
+  function viewTasks() {
+    var filters = [
+      { key: "all", label: "全部" },
+      { key: "submitted", label: "待验收" },
+      { key: "doing", label: "进行中" },
+      { key: "pending", label: "待接收" },
+      { key: "returned", label: "已退回" },
+      { key: "done", label: "已完成" }
+    ];
+    var list = tasks.filter(function (t) { return state.taskFilter === "all" || t.status === state.taskFilter; });
+    var submitted = tasks.filter(function (t) { return t.status === "submitted"; }).length;
+
+    var html = "";
+    html += '<div class="card summary">' +
+      '<div><span class="summary-title">任务管理与验收</span>' +
+      '<span class="summary-sub">共 ' + tasks.length + " 项 · 进行中 " + tasks.filter(function (t) { return t.status === "doing"; }).length + " 项</span></div>" +
+      '<div class="summary-side"><b>' + submitted + "</b><span>待验收</span></div>" +
+    "</div>";
+
+    html += '<div class="chips">' + filters.map(function (f) {
+      var count = tasks.filter(function (t) { return f.key === "all" || t.status === f.key; }).length;
+      return '<span class="chip ' + (state.taskFilter === f.key ? "on" : "") + '" data-filter="' + f.key + '">' +
+        f.label + (count ? "<em>" + count + "</em>" : "") + "</span>";
+    }).join("") + "</div>";
+
+    if (!list.length) {
+      html += '<div class="card" style="text-align:center;padding:34px 16px;color:var(--ink-3);font-size:12px">该状态下暂无任务</div>';
+    } else {
+      html += list.map(function (t) {
+        var statusText = { submitted: "待验收", doing: "进行中", pending: "待接收", done: "已完成", returned: "已退回" }[t.status];
+        var prioKey = t.priority === "高" ? "high" : (t.priority === "中" ? "mid" : "low");
+        var action = t.status === "submitted" ? "去验收" : (t.status === "doing" ? "查看进度" : (t.status === "pending" ? "待接收" : (t.status === "returned" ? "退回待补" : "查看记录")));
+        return '<div class="card tcard" data-task="' + t.id + '">' +
+          '<div class="tcard-head">' +
+            '<div><span class="pill pill-' + t.status + '">' + statusText + "</span>" +
+            '<span class="prio prio-' + prioKey + '">' + t.priority + "优先级</span></div>" +
+            '<span class="tcard-due">' + t.due + "</span>" +
+          "</div>" +
+          '<span class="tcard-title">' + esc(t.title) + "</span>" +
+          '<div class="tcard-meta"><span>负责人 ' + t.assignee + "</span><span>·</span><span>" + t.type + "</span></div>" +
+          '<div class="tcard-meta"><span>' + t.no + "</span><span>·</span><span>截止 " + t.due + "</span></div>" +
+          '<div class="tcard-foot"><span class="tcard-from">我发布于 ' + t.created + "</span>" +
+          '<span class="mini-btn ' + (t.status === "submitted" ? "mini-primary" : "mini-plain") + '">' + action + "</span></div>" +
+        "</div>";
+      }).join("");
+    }
+    return html;
+  }
+
+  function viewTask(id) {
+    var t = state.taskMap[id];
+    if (!t) return "";
+    var statusText = { submitted: "待验收", doing: "进行中", pending: "待接收", done: "已完成", returned: "已退回" }[t.status];
+    var prioKey = t.priority === "高" ? "high" : (t.priority === "中" ? "mid" : "low");
+
+    var html = "";
+    html += '<div class="card course-head">' +
+      '<div class="detail-top"><span class="pill pill-' + t.status + '">' + statusText + "</span>" +
+      '<span class="prio prio-' + prioKey + '">' + t.priority + "优先级</span></div>" +
+      '<span class="detail-title">' + esc(t.title) + "</span>" +
+      '<span class="detail-sub">' + t.no + " · " + t.type + "</span>" +
+      '<div class="info-grid">' +
+        '<div class="info-cell"><span>负责人</span><b>' + t.assignee + "</b></div>" +
+        '<div class="info-cell"><span>截止时间</span><b>' + t.due + "</b></div>" +
+        '<div class="info-cell"><span>发布时间</span><b>' + t.created + "</b></div>" +
+        '<div class="info-cell"><span>状态</span><b>' + statusText + "</b></div>" +
+      "</div>" +
+    "</div>";
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">任务说明</span></div>' +
+      '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.8">' + esc(t.desc) + "</div>" +
+      '<div style="font-size:12px;font-weight:600;margin:10px 0 4px">交付要求</div>' +
+      t.reqs.map(function (r, i) {
+        return '<div class="req-item"><span class="req-index">' + (i + 1) + "</span><span>" + r + "</span></div>";
+      }).join("") +
+    "</div>";
+
+    if (t.deliver) {
+      html += '<div class="card"><div class="sec-head"><span class="sec-title">下属交付</span><span class="sec-more">已提交</span></div>' +
+        '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.8">' + esc(t.deliver) + "</div></div>";
+    }
+
+    var reviewLog = t.logs.filter(function (l) { return l.action === "验收通过" || l.action === "退回修改"; })[0];
+    if (reviewLog) {
+      html += '<div class="card"><div class="sec-head"><span class="sec-title">' + (reviewLog.action === "退回修改" ? "退回意见" : "验收意见") + "</span>" +
+        '<span class="sec-more">' + reviewLog.time + "</span></div>" +
+        '<div class="note ' + (reviewLog.action === "退回修改" ? "note-warn" : "") + '">' + esc(reviewLog.note || "验收通过，材料齐全。") + "</div></div>";
+    }
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">流转记录</span><span class="sec-more">' + t.logs.length + " 条</span></div>" +
+      '<div class="timeline">' + t.logs.map(function (l) {
+        return '<div class="tl-item"><span class="tl-dot"></span>' +
+          '<div class="tl-head"><span><span class="tl-action">' + l.action + '</span><span class="tl-actor">' + l.actor + "</span></span>" +
+          '<span class="tl-time">' + l.time + "</span></div>" +
+          (l.note ? '<span class="tl-note">' + esc(l.note) + "</span>" : "") +
+        "</div>";
+      }).join("") + "</div></div>";
+
+    return html;
+  }
+
+  function viewPublish() {
+    var html = "";
+    html += '<div class="card summary">' +
+      '<div><span class="summary-title">学情表 · 博客表</span>' +
+      '<span class="summary-sub">每周发布，部门经理与职员端同步可见</span></div>' +
+      '<div class="summary-side"><b>' + publishes.length + "</b><span>累计发布</span></div>" +
+    "</div>";
+
+    html += '<div class="chips">' +
+      '<span class="chip on">全部<em>' + publishes.length + "</em></span>" +
+      '<span class="chip">学情表<em>3</em></span>' +
+      '<span class="chip">博客表<em>2</em></span>' +
+    "</div>";
+
+    html += publishes.map(function (p, i) {
+      var open = state.expanded === "p" + i;
+      return '<div class="card pub-card">' +
+        '<div class="pub-head"><span class="tag ' + (p.type === "study" ? "tag-green" : "tag-info") + '">' + p.typeName + "</span>" +
+        '<span class="pub-date">' + p.period + " · " + p.date + " 发布</span></div>" +
+        '<span class="pub-title">' + esc(p.title) + "</span>" +
+        '<span class="pub-text">' + esc(p.summary) + "</span>" +
+        '<div class="pub-foot"><span>' + p.scope + "</span>" +
+        '<span>阅读 ' + p.read + ' · <b style="color:var(--primary-deep);font-weight:500" data-expand="p' + i + '">' + (open ? "收起" : "内容提纲") + "</b></span></div>" +
+        (open ? '<div class="pub-detail">' + p.topics.map(function (t) { return "· " + t; }).join("<br/>") + "</div>" : "") +
+      "</div>";
+    }).join("");
+
+    html += '<div class="note">发布后不可撤回，需要修改可重新发布一版；摘要会直接展示在发布列表。</div>';
+    return html;
+  }
+
+  function viewPick() {
+    var board = picks[state.pickKind];
+    var html = "";
+    html += '<div class="seg">' +
+      '<span class="seg-item ' + (state.pickKind === "five" ? "on" : "") + '" data-kind="five">课前五分钟</span>' +
+      '<span class="seg-item ' + (state.pickKind === "share" ? "on" : "") + '" data-kind="share">技术串讲</span>' +
+    "</div>";
+
+    html += '<div class="note">选取规则：参加过' + board.name + "的职员后续不再参加，已参加人员会自动移出候选名单。</div>";
+
+    html += '<div class="card summary">' +
+      '<div><span class="summary-title">' + board.name + " · " + board.next + "</span>" +
+      '<span class="summary-sub">候选 ' + board.candidates.length + " 人 · 已参加 " + board.excluded.length + " 人</span></div>" +
+      '<div class="summary-side" style="border-left:none;padding-left:0"><span class="tag tag-green">待选取</span></div>' +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">本期人选</span><span class="sec-more">单选</span></div>';
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      board.candidates.map(function (p) {
+        return '<div class="person-row" data-select="' + p.id + '">' +
+          '<span class="avatar sm" style="background:' + p.color + '">' + p.name.charAt(0) + "</span>" +
+          '<div class="person-main"><span class="person-name">' + p.name + "</span>" +
+          '<span class="person-desc">' + p.intro + "</span></div>" +
+          '<span class="radio ' + (state.pickSelected === p.id ? "on" : "") + '"></span></div>';
+      }).join("") +
+    "</div>";
+
+    html += '<div class="card">' +
+      '<div style="font-size:11.5px;color:var(--ink-2);margin-bottom:7px">分享主题 <span style="color:var(--danger)">*</span></div>' +
+      '<div style="font-size:12.5px;color:' + (state.pickTopic ? "var(--ink)" : "#b9c6c1") + '">' +
+      (state.pickTopic || "如：小程序启动优化的一次尝试") + "</div>" +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">已参加名单</span><span class="sec-more">不再参与</span></div>';
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      board.excluded.map(function (p) {
+        return '<div class="person-row" style="cursor:default">' +
+          '<span class="avatar sm" style="background:' + p.color + '">' + p.name.charAt(0) + "</span>" +
+          '<div class="person-main"><div class="history-line"><span class="person-name">' + p.name + "</span>" +
+          '<span class="tag tag-gray">已参加 · 不再选取</span></div>' +
+          '<span class="person-desc">' + p.seq + " · " + p.date + " · " + p.topic + "</span></div></div>";
+      }).join("") +
+    "</div>";
+
+    html += '<div class="sec-head"><span class="sec-title">选取历史</span><span class="sec-more">' + board.history.length + " 条</span></div>";
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      board.history.map(function (p) {
+        return '<div class="history-row">' +
+          '<span class="avatar sm" style="background:' + p.color + '">' + p.name.charAt(0) + "</span>" +
+          '<div class="history-main"><div class="history-line"><span class="history-name">' + p.name + "</span>" +
+          '<span class="history-seq">' + p.seq + "</span></div>" +
+          '<span class="history-topic">' + p.topic + "</span>" +
+          '<span class="history-meta">' + p.date + "</span></div></div>";
+      }).join("") +
+    "</div>";
+
+    return html;
+  }
+
+  function viewProject() {
+    var html = "";
+    var waiting = projects.filter(function (p) { return p.status === "waiting"; }).length;
+    html += '<div class="card summary">' +
+      '<div><span class="summary-title">实战项目收取</span>' +
+      '<span class="summary-sub">下属提交后在此验收，评分与评语会同步到职员端</span></div>' +
+      '<div class="summary-side"><b>' + waiting + "</b><span>待收取</span></div>" +
+    "</div>";
+
+    html += '<div class="card" style="padding:10px 4px">' +
+      '<div class="stat-strip" style="margin:0;border:none;background:transparent">' +
+        '<div class="stat-cell"><b style="color:var(--warn)">' + waiting + '</b><span>待收取</span></div>' +
+        '<div class="stat-cell"><b style="color:var(--primary)">3</b><span>已收取</span></div>' +
+        '<div class="stat-cell"><b>88</b><span>平均评分</span></div>' +
+      "</div>" +
+    "</div>";
+
+    html += projects.map(function (p) {
+      var done = p.status === "done";
+      return '<div class="card pub-card">' +
+        '<div class="pj-head"><div class="pj-left">' +
+          '<span class="avatar sm" style="background:' + p.color + '">' + p.submitter.charAt(0) + "</span>" +
+          '<div class="pj-main"><span class="pj-name">' + p.name + "</span>" +
+          '<span class="pj-sub">' + p.submitter + " · " + p.time + "</span></div></div>" +
+          '<span class="pill ' + (done ? "pill-done" : "pill-submitted") + '">' + (done ? "已收取" : "待收取") + "</span></div>" +
+        '<span class="pj-desc">' + p.desc + "</span>" +
+        '<div class="pj-foot"><span>' + p.files + " 个附件 · " + p.type + "</span>" +
+        '<span class="pj-score ' + (done ? "" : "pj-wait") + '">' + (done ? p.score + " 分" : "去评分") + "</span></div>" +
+      "</div>";
+    }).join("");
+
+    html += '<div class="note">评分口径：功能完整度 40%、代码质量 30%、交付规范 30%；评分提交后不可修改。</div>';
+    return html;
+  }
+
+  function viewMine() {
+    var html = "";
+    html += '<div class="card profile-card">' +
+      '<div class="profile-top">' +
+        '<span class="avatar" style="width:52px;height:52px;font-size:20px;background:' + ME.color + '">钱</span>' +
+        '<div class="profile-main"><div class="profile-line"><span class="profile-name">钱技术</span>' +
+        '<span class="tag tag-green">技术主管</span></div>' +
+        '<span class="profile-desc">技术部 · 工号 E005</span>' +
+        '<span class="profile-intro">技术条线负责人，负责技术课、实战项目与团队管理</span></div>' +
+      "</div>" +
+      '<div class="stat-strip">' +
+        '<div class="stat-cell"><b>5</b><span>下属职员</span></div>' +
+        '<div class="stat-cell"><b>5</b><span>技术课次</span></div>' +
+        '<div class="stat-cell"><b>5</b><span>发布记录</span></div>' +
+        '<div class="stat-cell"><b>3</b><span>已收项目</span></div>' +
+      "</div>" +
+    "</div>";
+
+    html += '<div class="card leader-card">' +
+      '<div class="leader-top">' +
+        '<span class="avatar sm" style="background:' + MANAGER.color + '">孙</span>' +
+        '<div class="leader-main"><div class="mgr-line"><span class="leader-name">孙部门</span>' +
+        '<span class="tag tag-green">直属领导</span></div>' +
+        '<span class="leader-desc">部门经理 · 部门管理部</span></div>' +
+        '<span class="leader-btn" data-go="chat">联系</span>' +
+      "</div>" +
+      '<div class="leader-meta">手机 138****0006 · 邮箱 sun@zhijian.com</div>' +
+    "</div>";
+
+    var cells = [
+      { go: "chat", icon: "联", cls: "ic-blue", title: "联系部门经理", desc: "汇报进度 · 请示事项" },
+      { go: "course", icon: "课", cls: "ic-green", title: "技术课加分", desc: "课次记录 · 加分总榜", value: "5 期" },
+      { go: "publish", icon: "表", cls: "ic-purple", title: "学情表与博客表", desc: "发布记录 · 新增发布", value: "5 篇" },
+      { go: "pick", icon: "选", cls: "ic-warn", title: "人员选取", desc: "课前五分钟 · 技术串讲", value: "可选取 3 人" },
+      { go: "project", icon: "项", cls: "ic-cyan", title: "实战项目收取", desc: "评分 · 评语 · 收取记录", value: "待收 3" }
+    ];
+
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      cells.map(function (c) {
+        return '<div class="cell" data-go="' + c.go + '">' +
+          '<span class="cell-icon ' + c.cls + '">' + c.icon + "</span>" +
+          '<div class="cell-main"><span class="cell-title">' + c.title + "</span>" +
+          '<span class="cell-desc">' + c.desc + "</span></div>" +
+          (c.value ? '<span class="cell-value">' + c.value + "</span>" : "") +
+          '<span class="arrow"></span></div>';
+      }).join("") +
+    "</div>";
+
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      '<div class="cell" data-toast="演示：版本 1.0.0 · 数据保存在本机">' +
+        '<span class="cell-icon ic-gray">关</span>' +
+        '<div class="cell-main"><span class="cell-title">关于本端</span>' +
+        '<span class="cell-desc">版本 1.0.0 · 演示环境</span></div><span class="arrow"></span></div>' +
+      '<div class="cell" data-toast="演示：可切换提醒开关与重置数据">' +
+        '<span class="cell-icon ic-gray">设</span>' +
+        '<div class="cell-main"><span class="cell-title">设置</span>' +
+        '<span class="cell-desc">提醒开关 · 数据重置</span></div><span class="arrow"></span></div>' +
+    "</div>";
+
+    html += '<div style="margin:12px 0 0"><button class="btn btn-danger" style="width:100%" data-toast="演示：退出后回到登录页">退出登录</button></div>';
+    return html;
+  }
+
+  function viewChat() {
+    var html = '<div class="chat">' +
+      '<div class="chat-peer">' +
+        '<span class="avatar sm" style="background:' + MANAGER.color + '">孙</span>' +
+        '<div class="chat-peer-main"><div class="chat-peer-line"><span class="chat-peer-name">孙部门</span>' +
+        '<span class="tag tag-green">直属领导</span></div>' +
+        '<span class="chat-peer-desc">部门经理 · 部门管理部</span></div>' +
+        '<span class="chat-peer-hint">工作汇报</span>' +
+      "</div>" +
+      '<div class="chat-list" id="chatList">' +
+        '<div class="chat-day">今天</div>' +
+        state.messages.map(function (m) {
+          return '<div class="msg-row ' + (m.from === "me" ? "mine" : "") + '">' +
+            '<span class="avatar sm" style="background:' + (m.from === "me" ? ME.color : MANAGER.color) + '">' +
+            (m.from === "me" ? "钱" : "孙") + "</span>" +
+            '<div class="msg-body"><div class="bubble ' + (m.from === "me" ? "bubble-mine" : "bubble-other") + '">' + esc(m.text) + "</div>" +
+            '<span class="msg-time">' + m.time + "</span></div></div>";
+        }).join("") +
+        (state.typing ? '<div class="msg-row"><span class="avatar sm" style="background:' + MANAGER.color + '">孙</span>' +
+          '<div class="msg-body"><div class="bubble bubble-other">正在输入…</div></div></div>' : "") +
+      "</div>" +
+      '<div class="chat-input-bar">' +
+        '<input class="chat-input" id="chatInput" placeholder="给 孙部门 发消息" value="' + esc(state.draft) + '" />' +
+        '<span class="chat-send ' + (state.draft.trim() ? "on" : "") + '" id="chatSend">发送</span>' +
+      "</div>" +
+    "</div>";
+    return html;
+  }
+
+  function currentBottom() {
+    if (state.view === "task") {
+      var t = state.taskMap[state.taskId];
+      if (t && t.status === "submitted") {
+        return '<div class="btn-row"><button class="btn btn-danger" data-review="return">退回修改</button>' +
+          '<button class="btn btn-primary" data-review="pass">验收通过</button></div>';
+      }
+      return "";
+    }
+    if (state.view === "pick") {
+      return '<button class="btn btn-primary" style="width:100%" data-confirm-pick>确认选取' + picks[state.pickKind].name + "人员</button>";
+    }
+    if (state.view === "project") {
+      return '<button class="btn btn-primary" style="width:100%" data-toast="演示：请在小程序中进入项目详情评分">前往项目详情评分</button>';
+    }
+    if (state.view === "publish") {
+      return '<button class="btn btn-primary" style="width:100%" data-toast="演示：小程序内可填写并发布新表">发布新表</button>';
+    }
+    return "";
+  }
+
+  function render() {
+    navTitle.textContent = TITLES[state.view] || "技术主管工作台";
+    backBtn.classList.toggle("show", TAB_VIEWS.indexOf(state.view) === -1);
+
+    if (state.view === "home") screen.innerHTML = viewHome();
+    else if (state.view === "course") screen.innerHTML = viewCourse();
+    else if (state.view === "tasks") screen.innerHTML = viewTasks();
+    else if (state.view === "mine") screen.innerHTML = viewMine();
+    else if (state.view === "lesson") screen.innerHTML = viewLesson(state.lessonId);
+    else if (state.view === "task") screen.innerHTML = viewTask(state.taskId);
+    else if (state.view === "publish") screen.innerHTML = viewPublish();
+    else if (state.view === "pick") screen.innerHTML = viewPick();
+    else if (state.view === "project") screen.innerHTML = viewProject();
+    else if (state.view === "chat") screen.innerHTML = viewChat();
+
+    var bar = currentBottom();
+    bottomBar.innerHTML = bar;
+    bottomBar.classList.toggle("hidden", !bar);
+    if (state.view === "chat") {
+      bottomBar.classList.add("hidden");
+      var input = document.getElementById("chatInput");
+      var send = document.getElementById("chatSend");
+      if (input) {
+        input.addEventListener("input", function (e) {
+          state.draft = e.target.value;
+          send.classList.toggle("on", !!state.draft.trim());
+        });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") sendChat();
+        });
+      }
+      if (send) send.addEventListener("click", sendChat);
+      var list = document.getElementById("chatList");
+      if (list) list.scrollTop = list.scrollHeight;
+    } else {
+      screen.scrollTop = 0;
+    }
+    renderTabs();
+  }
+
+  function go(view, options) {
+    options = options || {};
+    if (view === "lesson") state.lessonId = options.id;
+    if (view === "task") state.taskId = options.id;
+    if (view === "pick") {
+      state.pickKind = options.kind || "five";
+      state.pickSelected = picks[state.pickKind].candidates[0] ? picks[state.pickKind].candidates[0].id : 0;
+    }
+    state.view = view;
+    render();
+  }
+
+  function sendChat() {
+    var text = state.draft.trim();
+    if (!text) { toast("请输入内容"); return; }
+    state.messages.push({ from: "me", text: text, time: "现在" });
+    state.draft = "";
+    state.typing = true;
+    render();
+    setTimeout(function () {
+      var reply = "收到，我看下。技术课这边你把握节奏，需要资源跟我说。";
+      if (text.indexOf("学情表") >= 0) reply = "收到，我晚点看，有意见再找你。";
+      if (text.indexOf("验收") >= 0 || text.indexOf("项目") >= 0) reply = "好，评分标准把住，别只看功能。";
+      if (text.indexOf("串讲") >= 0 || text.indexOf("技术课") >= 0) reply = "可以，人员安排你定，参加过的不重复就行。";
+      state.typing = false;
+      state.messages.push({ from: "peer", text: reply, time: "现在" });
+      if (state.view === "chat") render();
+    }, 1300);
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-tab],[data-go],[data-quick],[data-task],[data-lesson],[data-pick],[data-filter],[data-expand],[data-kind],[data-select],[data-confirm-pick],[data-review],[data-toast]");
+    if (!el) return;
+
+    if (el.dataset.tab) { go(el.dataset.tab); return; }
+    if (el.dataset.go) {
+      var target = el.dataset.go;
+      if (target === "tasks") {
+        state.taskFilter = "submitted";
+        go("tasks");
+        return;
+      }
+      if (target === "course") { go("course"); return; }
+      if (target === "chat") { go("chat"); return; }
+      if (target === "publish") { go("publish"); return; }
+      if (target === "project") { go("project"); return; }
+      return;
+    }
+    if (el.dataset.quick) {
+      var key = el.dataset.quick;
+      if (key === "course") go("course");
+      else if (key === "study" || key === "blog") go("publish");
+      else if (key === "pick") go("pick", { kind: "five" });
+      else if (key === "project") go("project");
+      else toast("演示：小程序内可发布任务给下属");
+      return;
+    }
+    if (el.dataset.task) { go("task", { id: el.dataset.task }); return; }
+    if (el.dataset.lesson) { go("lesson", { id: el.dataset.lesson }); return; }
+    if (el.dataset.pick) { go("pick", { kind: el.dataset.pick }); return; }
+    if (el.dataset.filter) { state.taskFilter = el.dataset.filter; render(); return; }
+    if (el.dataset.expand) {
+      state.expanded = state.expanded === el.dataset.expand ? "" : el.dataset.expand;
+      render();
+      return;
+    }
+    if (el.dataset.kind) {
+      state.pickKind = el.dataset.kind;
+      state.pickSelected = picks[state.pickKind].candidates[0] ? picks[state.pickKind].candidates[0].id : 0;
+      render();
+      return;
+    }
+    if (el.dataset.select) { state.pickSelected = Number(el.dataset.select); render(); return; }
+    if (el.hasAttribute("data-confirm-pick")) {
+      var board = picks[state.pickKind];
+      var person = board.candidates.filter(function (p) { return p.id === state.pickSelected; })[0];
+      if (!person) { toast("本期没有可选取人员"); return; }
+      if (!state.pickTopic.trim()) {
+        state.pickTopic = "数据层封装的一次重构";
+      }
+      board.candidates = board.candidates.filter(function (p) { return p.id !== person.id; });
+      board.excluded.unshift({
+        name: person.name, color: person.color, seq: board.next,
+        date: "12-23", topic: state.pickTopic
+      });
+      board.history.unshift({
+        name: person.name, color: person.color, seq: board.next,
+        topic: state.pickTopic, date: "2026-12-21"
+      });
+      var nextNum = parseInt(board.next.replace(/[^0-9]/g, ""), 10) + 1;
+      board.next = "第 " + nextNum + " 期";
+      state.pickSelected = board.candidates[0] ? board.candidates[0].id : 0;
+      state.pickTopic = "";
+      toast("已安排 " + person.name + " · " + board.name);
+      render();
+      return;
+    }
+    if (el.dataset.review) {
+      var task = state.taskMap[state.taskId];
+      if (!task) return;
+      if (el.dataset.review === "pass") {
+        task.status = "done";
+        task.logs.push({ action: "验收通过", actor: "钱技术", time: "现在", note: "材料齐全，通过。" });
+        toast("已验收通过");
+      } else {
+        task.status = "returned";
+        task.logs.push({ action: "退回修改", actor: "钱技术", time: "现在", note: "请补齐复现路径与修改建议后重新提交。" });
+        toast("已退回修改");
+      }
+      render();
+      return;
+    }
+    if (el.dataset.toast) { toast(el.dataset.toast); }
+  });
+
+  backBtn.addEventListener("click", function () {
+    go(state.view === "task" || state.view === "lesson" ? "tasks" : "home");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

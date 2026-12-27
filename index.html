@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>指尖双体 · 四端演示入口</title>
+<style>
+  :root{
+    --bg:#f3f7f5; --card:#ffffff; --ink:#1f2e2a; --ink2:#5d6e69; --ink3:#94a49f;
+    --line:#e6efe9; --soft:#f1f6f3; --primary:#2fa98c; --deep:#21866e; --primary-soft:#e7f5f0;
+    --warn:#d99a3b; --warn-soft:#fcf3e3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    min-height:100vh;padding:44px 24px 56px;color:var(--ink);
+    background:radial-gradient(120% 70% at 50% 0%,#e6f6f0 0%,#f4f8f6 46%,#eef4f1 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;max-width:1080px;margin:0 auto}
+
+  /* ---------- 头部 ---------- */
+  .brand{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;
+    color:var(--deep);background:rgba(47,169,140,.1);border:1px solid rgba(47,169,140,.24);
+    padding:7px 14px;border-radius:999px;
+  }
+  .brand i{width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px rgba(47,169,140,.16)}
+  h1{margin-top:20px;font-size:32px;line-height:1.3;letter-spacing:.5px;font-weight:700}
+  h1 em{font-style:normal;color:var(--primary)}
+  .lead{margin-top:12px;font-size:14px;line-height:1.9;color:var(--ink2);max-width:660px}
+  .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .meta span{
+    font-size:11.5px;color:var(--ink2);background:rgba(255,255,255,.8);
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+  }
+
+  /* ---------- 四端卡片 ---------- */
+  .sec{margin-top:38px}
+  .sec-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;margin-bottom:14px}
+  .sec-title:before{content:"";width:3px;height:14px;border-radius:3px;background:linear-gradient(#4fc4a5,#2fa98c)}
+  .sec-title small{font-size:11.5px;font-weight:400;color:var(--ink3)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px}
+  .card{
+    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:18px;box-shadow:0 12px 30px rgba(31,61,54,.06);
+    transition:transform .18s ease,box-shadow .18s ease;text-decoration:none;color:inherit;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(31,61,54,.1)}
+  .card-top{display:flex;align-items:center;gap:11px}
+  .ico{
+    width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:flex;
+    align-items:center;justify-content:center;font-size:14px;font-weight:700;
+  }
+  .c1 .ico{background:#e7f5f0;color:var(--deep)}
+  .c2 .ico{background:#edf3fe;color:#3b6fd0}
+  .c3 .ico{background:#fcf3e3;color:#a5711f}
+  .c4 .ico{background:#f3effc;color:#6a58c9}
+  .card-name{font-size:15px;font-weight:600;line-height:1.2}
+  .card-sub{display:block;margin-top:3px;font-size:11px;color:var(--ink3)}
+  .card-idx{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:1px}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .tab{font-size:11px;color:var(--ink2);background:var(--soft);border-radius:7px;padding:4px 9px}
+  .feat{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);list-style:none;display:grid;gap:7px}
+  .feat li{display:flex;gap:8px;font-size:12px;line-height:1.55;color:var(--ink2)}
+  .feat li b{color:var(--ink);font-weight:600}
+  .feat li i{
+    flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--primary);
+    margin-top:7px;opacity:.65;
+  }
+  .card-btn{
+    margin-top:16px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(135deg,#45c2a3,#2fa98c);
+    box-shadow:0 8px 18px rgba(35,130,108,.22);
+  }
+  .card-btn span{font-size:14px;line-height:1}
+
+  /* ---------- 提示条 ---------- */
+  .note{
+    margin-top:14px;padding:13px 15px;border-radius:14px;background:var(--primary-soft);
+    color:var(--deep);font-size:12px;line-height:1.85;
+  }
+  .note b{font-weight:600}
+  .note.warn{background:var(--warn-soft);color:#8a6216}
+
+  /* ---------- 账号表 ---------- */
+  .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(31,61,54,.05)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--soft)}
+  th{font-size:11.5px;font-weight:600;color:var(--ink2);background:#fafdfc}
+  tr:last-child td{border-bottom:none}
+  td.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--deep)}
+  td small{display:block;margin-top:2px;font-size:10.5px;color:var(--ink3)}
+
+  /* ---------- 两栏 ---------- */
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 10px 26px rgba(31,61,54,.05)}
+  .panel h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;margin-bottom:11px}
+  .panel h3 i{width:6px;height:6px;border-radius:50%}
+  .panel.ok h3 i{background:var(--primary)}
+  .panel.plan h3 i{background:var(--warn)}
+  .panel ul{list-style:none;display:grid;gap:8px}
+  .panel li{font-size:12px;line-height:1.7;color:var(--ink2);padding-left:14px;position:relative}
+  .panel li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#cfe3da}
+  .panel.plan li:before{background:#eadcc2}
+
+  footer{margin-top:34px;font-size:11px;color:var(--ink3);line-height:1.9;text-align:center}
+  footer b{color:var(--ink2);font-weight:600}
+
+  @media (max-width:560px){
+    body{padding:28px 16px 40px}
+    h1{font-size:25px}
+    .lead{font-size:13px}
+    th,td{padding:9px 10px;font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand"><i></i>指尖双体 · 四端协同办公</div>
+
+  <h1>四个角色，<em>一个办公闭环</em></h1>
+  <p class="lead">
+    面向双体实训基地的日常办公场景，拆分职员、技术主管、财务主管、人事主管四个操作端，
+    覆盖任务下发与验收、技术课与点名、费用报销与周总结、考勤与请销假。
+    下面是四个端的浏览器版预览，点开即可操作，无需安装任何软件。
+  </p>
+  <div class="meta">
+    <span>微信小程序 · 原生开发（WXML / WXSS / JS）</span>
+    <span>4 个端 · 共 49 个页面</span>
+    <span>课程作业 · 原型演示版</span>
+  </div>
+
+  <!-- ===== 四端入口 ===== -->
+  <div class="sec">
+    <div class="sec-title">选择要体验的角色 <small>建议按 职员 → 主管 的顺序看，能看出数据流向</small></div>
+    <div class="grid">
+
+      <a class="card c1" href="staff.html" target="_blank" rel="noopener">
+        <div class="card-top">
+          <div class="ico">职员</div>
+          <div>
+            <div class="card-name">职员操作端</div>
+            <span class="card-sub">行政 / 人事 / 技术 等各部门职员</span>
+          </div>
+          <div class="card-idx">01</div>
+        </div>
+        <div class="tabs"><span class="tab">工作台</span><span class="tab">任务</span><span class="tab">消息</span><span class="tab">我的</span></div>
+        <ul class="feat">
+          <li><i></i><span><b>任务全流程</b>：接收 → 进行中 → 提交交付 → 待验收，含退回重提</span></li>
+          <li><i></i><span><b>个人档案</b>：在职信息、荣誉、岗位变动、培训与项目经历</span></li>
+          <li><i></i><span><b>活动与消息</b>：基地活动、主管会话</span></li>
+        </ul>
+        <div class="card-btn">打开职员端 <span>›</span></div>
+      </a>
+
+      <a class="card c2" href="tech.html" target="_blank" rel="noopener">
+        <div class="card-top">
+          <div class="ico">技术</div>
+          <div>
+            <div class="card-name">技术主管操作端</div>
+            <span class="card-sub">技术部主管 · 带 4 名直属职员</span>
+          </div>
+          <div class="card-idx">02</div>
+        </div>
+        <div class="tabs"><span class="tab">工作台</span><span class="tab">技术课</span><span class="tab">任务</span><span class="tab">我的</span></div>
+        <ul class="feat">
+          <li><i></i><span><b>技术课管理</b>：课前五分钟 / 技术串讲 两类内容，支持发布新课</span></li>
+          <li><i></i><span><b>点名与学情</b>：点名表、学情表、博客表登记</span></li>
+          <li><i></i><span><b>任务与项目</b>：给下属下发任务、验收交付；实战项目 / 内部工具台账</span></li>
+        </ul>
+        <div class="card-btn">打开技术主管端 <span>›</span></div>
+      </a>
+
+      <a class="card c3" href="finance.html" target="_blank" rel="noopener">
+        <div class="card-top">
+          <div class="ico">财务</div>
+          <div>
+            <div class="card-name">财务主管操作端</div>
+            <span class="card-sub">财务部主管 · 费用与周报</span>
+          </div>
+          <div class="card-idx">03</div>
+        </div>
+        <div class="tabs"><span class="tab">工作台</span><span class="tab">开销</span><span class="tab">周总结</span><span class="tab">我的</span></div>
+        <ul class="feat">
+          <li><i></i><span><b>费用报销</b>：七类开销（餐饮 / 交通 / 办公 / 差旅 / 耗材 / 活动 / 其他）申请、列表与详情</span></li>
+          <li><i></i><span><b>支出统计</b>：按类目汇总，工作台直接看本月支出</span></li>
+          <li><i></i><span><b>周总结审阅</b>：下属周报列表与详情</span></li>
+        </ul>
+        <div class="card-btn">打开财务主管端 <span>›</span></div>
+      </a>
+
+      <a class="card c4" href="hr.html" target="_blank" rel="noopener">
+        <div class="card-top">
+          <div class="ico">人事</div>
+          <div>
+            <div class="card-name">人事主管操作端</div>
+            <span class="card-sub">人事部主管 · 出勤与考核</span>
+          </div>
+          <div class="card-idx">04</div>
+        </div>
+        <div class="tabs"><span class="tab">工作台</span><span class="tab">考勤</span><span class="tab">请销假</span><span class="tab">我的</span></div>
+        <ul class="feat">
+          <li><i></i><span><b>考勤管理</b>：下属每日出勤状态一览</span></li>
+          <li><i></i><span><b>绩效评分</b>：评分录入与历史记录</span></li>
+          <li><i></i><span><b>请销假审批</b>：请假申请列表、详情与处理；通知发布</span></li>
+        </ul>
+        <div class="card-btn">打开人事主管端 <span>›</span></div>
+      </a>
+
+    </div>
+
+    <div class="note">
+      <b>怎么打开：</b>直接点上面任意一张卡片，浏览器新标签打开该端的完整交互页面。四个预览页都是单文件、无外部依赖，断网也能跑。
+    </div>
+    <div class="note warn">
+      <b>请注意这是演示数据：</b>预览页的数据存在内存里，<b>刷新页面会回到初始状态</b>——这是原型演示的正常表现，不是报错。四个端各自独立，<b>数据暂不互通</b>（职员端提交的任务，主管端不会真的收到），跨角色协同需要接后端，已列入后续计划。
+    </div>
+  </div>
+
+  <!-- ===== 演示账号 ===== -->
+  <div class="sec">
+    <div class="sec-title">登录演示账号 <small>小程序登录只需工号 + 姓名 + 手机号，无密码；登录页也有「演示账号」一键填</small></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>端</th><th>工号</th><th>姓名</th><th>手机号</th><th>身份</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01 职员端</td><td class="code">E010</td><td>陈职员</td><td class="code">13800000010</td><td>行政部 职员<small>直属主管：李行政</small></td></tr>
+          <tr><td>01 职员端</td><td class="code">E011</td><td>褚职员</td><td class="code">13800000011</td><td>人事部 职员<small>直属主管：王人事</small></td></tr>
+          <tr><td>02 技术主管端</td><td class="code">E005</td><td>钱技术</td><td class="code">13800000005</td><td>技术部 技术主管<small>带 4 名直属职员</small></td></tr>
+          <tr><td>03 财务主管端</td><td class="code">E004</td><td>赵财务</td><td class="code">13800000004</td><td>财务部 财务主管<small>带 4 名直属职员</small></td></tr>
+          <tr><td>04 人事主管端</td><td class="code">E003</td><td>王人事</td><td class="code">13800000003</td><td>人事部 人事主管<small>带 4 名直属职员</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 已实现 / 后续 ===== -->
+  <div class="sec">
+    <div class="sec-title">本版做到哪一步</div>
+    <div class="cols">
+      <div class="panel ok">
+        <h3><i></i>本版已完成</h3>
+        <ul>
+          <li>四个端共 49 个页面，页面结构与视觉规范统一（同一套色板与组件风格）</li>
+          <li>登录鉴权逻辑：工号 + 姓名 + 手机号三重校验，工号与姓名必须匹配</li>
+          <li>完整业务流程走通：任务下发 → 接收 → 交付 → 验收 / 退回，报销申请 → 审阅，请假 → 审批</li>
+          <li>数据持久化：小程序端用本地缓存，退出重进不丢数据，首次启动自动写入种子数据</li>
+          <li>无需后端与域名：全本地运行，不依赖网络请求，导入即跑</li>
+        </ul>
+      </div>
+      <div class="panel plan">
+        <h3><i></i>后续计划</h3>
+        <ul>
+          <li>接入后端（云开发或自建服务端 + MySQL），打通四个端的数据，实现真实协同</li>
+          <li>把四个独立工程合并为一个小程序，按角色分流 + 分包加载，避免重复备案与审核</li>
+          <li>注册正式小程序 AppID 并完成备案，发布体验版供真机使用</li>
+          <li>补充消息推送、导出报表、操作日志等运营向能力</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>指尖双体</b> · 四个端原生微信小程序 + 浏览器预览原型<br />
+    站点为静态页面，源码见作业包内 <b>01-职员操作端 / 02-技术主管操作端 / 03-财务主管操作端 / 04-人事主管操作端</b> 四个小程序工程
+  </footer>
+
+</div>
+</body>
+</html>

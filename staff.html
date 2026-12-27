@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>指尖双体 · 职员端 预览</title>
+<style>
+  :root {
+    --bg: #f3f7f5;
+    --card: #ffffff;
+    --ink: #1f2e2a;
+    --ink-2: #5d6e69;
+    --ink-3: #94a49f;
+    --line: #e9f0ec;
+    --line-soft: #f1f6f3;
+    --primary: #2fa98c;
+    --primary-deep: #21866e;
+    --primary-soft: #e7f5f0;
+    --warn: #d99a3b;
+    --warn-soft: #fcf3e3;
+    --danger: #d96a5c;
+    --danger-soft: #fceeeb;
+    --info: #5b8def;
+    --info-soft: #edf3fe;
+    --gold: #e2b24a;
+    --silver: #a6b6c0;
+    --bronze: #c98f62;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(31, 61, 54, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(120% 70% at 50% 0%, #e6f6f0 0%, #f4f8f6 45%, #eef4f1 100%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 36px 24px;
+  }
+
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    width: 100%;
+    max-width: 1120px;
+    justify-content: center;
+  }
+
+  /* ---------------- 手机壳 ---------------- */
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    flex: 0 0 auto;
+    border-radius: 42px;
+    background: var(--bg);
+    box-shadow: 0 40px 90px rgba(31, 61, 54, 0.2), 0 0 0 10px #ffffff, 0 0 0 12px #e4ece8;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .statusbar {
+    flex: 0 0 auto;
+    height: 46px;
+    padding: 14px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.4px;
+    background: transparent;
+  }
+
+  .statusbar .right { display: flex; gap: 6px; align-items: center; opacity: 0.85; }
+
+  .navbar {
+    flex: 0 0 auto;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-back {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 12px rgba(31, 61, 54, 0.08);
+    color: var(--ink-2);
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-back.show { display: flex; }
+
+  .screen {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 18px 26px;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.flex { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+
+  /* ---------------- 底部 tab ---------------- */
+  .tabbar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+
+  .tabbar.hidden { display: none; }
+
+  .tab {
+    flex: 1;
+    border: none;
+    background: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    color: #8c9c97;
+    font-size: 10px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.on { color: var(--primary); }
+  .tab .dot-badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: 6px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #e86a5c;
+    color: #fff;
+    font-size: 9px;
+    line-height: 15px;
+    text-align: center;
+    display: none;
+  }
+  .tab .dot-badge.show { display: block; }
+
+  /* ---------------- 通用 ---------------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 2px 10px; }
+  .sec-title { font-size: 15px; font-weight: 600; position: relative; padding-left: 10px; }
+  .sec-title::before {
+    content: ""; position: absolute; left: 0; top: 4px; width: 3px; height: 13px; border-radius: 3px;
+    background: linear-gradient(180deg, #4fc4a5, #2fa98c);
+  }
+  .sec-more { font-size: 11px; color: var(--ink-3); cursor: pointer; }
+
+  .tag-role {
+    display: inline-block; font-size: 10px; color: #1f7a65; background: rgba(47, 169, 140, 0.12);
+    border: 1px solid rgba(47, 169, 140, 0.28); border-radius: 6px; padding: 2px 7px;
+  }
+  .tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 5px; }
+  .tag-gray { color: var(--ink-2); background: #f2f6f4; }
+  .tag-warn { color: #a5711f; background: var(--warn-soft); }
+  .tag-danger { color: #b04a3d; background: var(--danger-soft); }
+  .tag-info { color: #3b6fd0; background: var(--info-soft); }
+
+  .pill { display: inline-flex; align-items: center; font-size: 10px; padding: 4px 9px; border-radius: 20px; }
+  .pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.65; margin-right: 5px; }
+  .pill-pending { color: #a5711f; background: var(--warn-soft); }
+  .pill-doing { color: var(--primary-deep); background: var(--primary-soft); }
+  .pill-submitted { color: #3b6fd0; background: var(--info-soft); }
+  .pill-done { color: var(--ink-2); background: #f0f4f2; }
+  .pill-returned { color: #b04a3d; background: var(--danger-soft); }
+
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px; font-weight: 600; background: linear-gradient(135deg, #4fc4a5, #2fa98c); flex: 0 0 auto;
+  }
+  .avatar.lg { width: 54px; height: 54px; font-size: 21px; border: 3px solid rgba(255, 255, 255, 0.75); }
+  .avatar.sm { width: 32px; height: 32px; font-size: 12px; }
+
+  .btn {
+    border: none; border-radius: 12px; height: 44px; padding: 0 18px; font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-primary { background: linear-gradient(135deg, #45c2a3, #2fa98c 60%, #279b80); color: #fff; box-shadow: 0 8px 18px rgba(47, 169, 140, 0.28); }
+  .btn-ghost { background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
+  .btn-plain { background: var(--primary-soft); color: var(--primary-deep); border: 1px solid rgba(47, 169, 140, 0.2); }
+  .btn-block { width: 100%; }
+  .btn-sm { height: 32px; font-size: 12px; border-radius: 16px; padding: 0 14px; }
+
+  .mode { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------------- 工作台 ---------------- */
+  .hero {
+    position: relative; padding: 18px 16px 34px; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(148deg, #2fa98c 0%, #38b79a 52%, #54c7a8 100%);
+    box-shadow: 0 16px 34px rgba(47, 169, 140, 0.24); color: #fff;
+  }
+  .hero::after { content: ""; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); }
+  .hero::before { content: ""; position: absolute; left: -30px; bottom: -70px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+  .hero-row { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .hero-hi { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+  .hero-name { font-size: 22px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+  .hero-tags { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  .hero-tags .tag-role { color: #fff; background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); }
+  .hero-dept { font-size: 11px; color: rgba(255, 255, 255, 0.8); }
+  .leader {
+    position: relative; z-index: 2; margin-top: 14px; padding: 10px 12px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  }
+  .leader-label { font-size: 10px; color: rgba(255, 255, 255, 0.72); }
+  .leader-line { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; font-size: 14px; font-weight: 600; }
+  .leader-line span { font-size: 11px; font-weight: 400; color: rgba(255, 255, 255, 0.78); }
+  .leader-btn { font-size: 11px; background: rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 5px 10px; }
+
+  .stat-card {
+    position: relative; z-index: 3; margin-top: -22px; display: flex; padding: 14px 4px;
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 28px rgba(31, 61, 54, 0.08);
+  }
+  .stat { flex: 1; text-align: center; position: relative; cursor: pointer; }
+  .stat::after { content: ""; position: absolute; right: 0; top: 6px; width: 1px; height: 26px; background: var(--line-soft); }
+  .stat:last-child::after { display: none; }
+  .stat b { display: block; font-size: 20px; font-weight: 700; font-family: "DIN Alternate", "Helvetica Neue", sans-serif; }
+  .stat span { font-size: 10px; color: var(--ink-3); }
+
+  .quick-card { display: flex; padding: 14px 4px; margin: 12px 0 4px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .quick { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .quick-icon { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
+  .quick-label { font-size: 11px; color: var(--ink-2); }
+
+  .task-card { cursor: pointer; transition: transform 0.16s ease; }
+  .task-card:active { transform: scale(0.99); }
+  .task-top { display: flex; align-items: center; justify-content: space-between; }
+  .task-due { font-size: 10px; color: var(--ink-3); }
+  .task-due.warn { color: var(--danger); }
+  .task-title { font-size: 14px; font-weight: 600; margin-top: 8px; line-height: 1.45; }
+  .task-meta { display: flex; gap: 6px; margin-top: 7px; font-size: 10px; color: var(--ink-3); }
+
+  .notice-item { display: flex; gap: 9px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); margin-top: 6px; box-shadow: 0 0 0 3px rgba(47, 169, 140, 0.12); flex: 0 0 auto; }
+  .notice-dot.read { background: #d2deda; box-shadow: none; }
+  .notice-main { flex: 1; min-width: 0; }
+  .notice-head { display: flex; justify-content: space-between; gap: 8px; }
+  .notice-title { font-size: 12.5px; font-weight: 500; }
+  .notice-time { font-size: 10px; color: var(--ink-3); flex: 0 0 auto; }
+  .notice-content { font-size: 11px; color: var(--ink-2); margin-top: 3px; line-height: 1.55; }
+
+  /* ---------------- 任务列表 ---------------- */
+  .summary { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #fff, #f7fcfa); }
+  .summary h3 { font-size: 15px; font-weight: 600; }
+  .summary p { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+  .summary .side { text-align: center; padding-left: 14px; border-left: 1px solid var(--line); }
+  .summary .side b { display: block; font-size: 22px; color: var(--primary); line-height: 1.1; font-family: "DIN Alternate", sans-serif; }
+  .summary .side span { font-size: 10px; color: var(--ink-3); }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; height: 32px; padding: 0 14px; border-radius: 16px; background: #fff; border: 1px solid var(--line);
+    color: var(--ink-2); font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; font-family: inherit;
+  }
+  .chip.on { background: linear-gradient(135deg, #45c2a3, #2fa98c); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(47, 169, 140, 0.24); }
+  .chip em { font-style: normal; font-size: 10px; opacity: 0.85; }
+
+  .tcard { cursor: pointer; }
+  .tcard:active { transform: scale(0.995); }
+  .tcard .tags { display: flex; align-items: center; gap: 6px; }
+  .prio { font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .prio.high { color: #b04a3d; background: var(--danger-soft); }
+  .prio.mid { color: #a5711f; background: var(--warn-soft); }
+  .prio.low { color: var(--ink-2); background: #f2f6f4; }
+  .tcard .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .tcard .from { font-size: 10px; color: var(--ink-3); }
+
+  .empty { text-align: center; padding: 46px 20px; }
+  .empty-icon {
+    width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600;
+  }
+  .empty p { font-size: 12px; color: var(--ink-3); line-height: 1.7; }
+
+  /* ---------------- 任务详情 ---------------- */
+  .status-card { display: flex; justify-content: space-between; align-items: center; padding: 15px 16px; border-radius: 18px; border: 1px solid rgba(47, 169, 140, 0.18); background: linear-gradient(135deg, #e9f8f3, #f6fcfa); margin-bottom: 12px; }
+  .status-card.pending { background: linear-gradient(135deg, #fdf4e5, #fffbf4); border-color: rgba(217, 154, 59, 0.22); }
+  .status-card.submitted { background: linear-gradient(135deg, #edf3fe, #f8faff); border-color: rgba(91, 141, 239, 0.22); }
+  .status-card.returned { background: linear-gradient(135deg, #fceeeb, #fff9f8); border-color: rgba(217, 106, 92, 0.22); }
+  .status-card.done { background: linear-gradient(135deg, #eff6f3, #fafcfb); }
+  .status-card .txt b { display: block; font-size: 17px; font-weight: 700; color: var(--primary-deep); }
+  .status-card.pending .txt b { color: #a5711f; }
+  .status-card.submitted .txt b { color: #3b6fd0; }
+  .status-card.returned .txt b { color: #b04a3d; }
+  .status-card.done .txt b { color: var(--ink); }
+  .status-card .txt span { font-size: 11px; color: var(--ink-2); }
+  .status-card .side { text-align: right; flex: 0 0 auto; padding-left: 12px; }
+  .status-card .side span { display: block; font-size: 10px; color: var(--ink-3); }
+  .status-card .side b { display: block; font-size: 12px; margin-top: 2px; }
+
+  .steps { display: flex; padding: 14px 6px; }
+  .step { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .step::after { content: ""; position: absolute; top: 11px; left: 50%; width: 100%; height: 1px; background: var(--line); }
+  .step:last-child::after { display: none; }
+  .step i {
+    width: 22px; height: 22px; border-radius: 50%; background: #f1f5f3; color: var(--ink-3); font-style: normal;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; z-index: 1;
+  }
+  .step.done i { background: var(--primary); color: #fff; }
+  .step.active i { background: #fff; color: var(--primary); border: 2px solid var(--primary); box-shadow: 0 0 0 4px rgba(47, 169, 140, 0.12); }
+  .step span { font-size: 10px; color: var(--ink-3); }
+  .step.active span { color: var(--primary-deep); font-weight: 600; }
+
+  .detail-title { font-size: 17px; font-weight: 700; line-height: 1.45; }
+  .detail-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .hr { height: 1px; background: var(--line-soft); margin: 12px 0; }
+  .row { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; font-size: 12px; }
+  .row .k { color: var(--ink-3); flex: 0 0 auto; }
+  .row .v { text-align: right; word-break: break-all; }
+  .row .v.warn { color: var(--danger); }
+  .para { font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
+  .reqs { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 7px; }
+  .req { display: flex; gap: 7px; align-items: flex-start; }
+  .req i { width: 17px; height: 17px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-deep); font-style: normal; font-size: 10px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 1px; }
+  .req p { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+
+  .tipbox { padding: 12px 14px; border-radius: 14px; background: var(--info-soft); border: 1px solid rgba(91, 141, 239, 0.18); margin-bottom: 12px; }
+  .tipbox b { display: block; font-size: 12px; color: #3b6fd0; }
+  .tipbox p { font-size: 11px; color: #5677b8; line-height: 1.6; margin-top: 3px; }
+  .backbox { padding: 13px 14px; border-radius: 14px; background: var(--danger-soft); border: 1px solid rgba(217, 106, 92, 0.18); margin-bottom: 12px; }
+  .backbox b { display: block; font-size: 12px; color: #b04a3d; }
+  .backbox p { font-size: 12px; color: #8e4b42; line-height: 1.65; margin-top: 5px; }
+  .backbox small { display: block; font-size: 10px; color: #b98c85; margin-top: 6px; }
+
+  .score-row { display: flex; gap: 11px; align-items: flex-start; }
+  .score-badge { width: 48px; height: 48px; border-radius: 13px; background: linear-gradient(135deg, #e7f5f0, #d6efe6); color: var(--primary-deep); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex: 0 0 auto; }
+  .score-main b { font-size: 12.5px; }
+  .score-main p { font-size: 11.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.6; }
+
+  .timeline { padding-top: 2px; }
+  .tl { display: flex; gap: 8px; }
+  .tl-axis { display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; padding-top: 5px; }
+  .tl-axis i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .tl-axis u { flex: 1; width: 1px; background: var(--line); margin: 3px 0; }
+  .tl-body { flex: 1; padding-bottom: 13px; }
+  .tl-body .h { display: flex; justify-content: space-between; gap: 8px; }
+  .tl-body .h b { font-size: 12.5px; }
+  .tl-body .h span { font-size: 10px; color: var(--ink-3); }
+  .tl-body small { display: block; font-size: 10px; color: var(--ink-3); }
+  .tl-body .note { margin-top: 5px; padding: 8px 10px; background: #f7faf8; border-radius: 9px; font-size: 11px; color: var(--ink-2); line-height: 1.6; }
+
+  .sticky-actions { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(243, 247, 245, 0) 0%, #f3f7f5 22%); padding: 12px 0 6px; display: flex; gap: 10px; }
+  .sticky-actions .btn { flex: 1; }
+
+  /* ---------------- 聊天 ---------------- */
+  .chat-peer { display: flex; align-items: center; gap: 9px; padding: 10px 16px; background: rgba(255, 255, 255, 0.92); border-bottom: 1px solid var(--line); flex: 0 0 auto; margin: 0 -18px; }
+  .chat-peer .main { flex: 1; min-width: 0; }
+  .chat-peer .name-line { display: flex; align-items: center; gap: 6px; }
+  .chat-peer .name-line b { font-size: 14px; }
+  .chat-peer .role-tag { font-size: 9px; color: #1f7a65; background: rgba(47, 169, 140, 0.12); border: 1px solid rgba(47, 169, 140, 0.28); border-radius: 5px; padding: 1px 6px; }
+  .chat-peer small { display: block; font-size: 10px; color: var(--ink-3); margin-top: 1px; }
+  .chat-peer .hint { font-size: 9px; color: var(--ink-3); background: #f2f6f4; padding: 3px 8px; border-radius: 8px; }
+
+  .chat-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 2px 6px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: none; }
+  .chat-list::-webkit-scrollbar { display: none; }
+  .chat-day { text-align: center; font-size: 10px; color: #9fafaa; }
+  .msg { display: flex; gap: 8px; align-items: flex-start; }
+  .msg.mine { flex-direction: row-reverse; }
+  .msg .body { max-width: 74%; display: flex; flex-direction: column; gap: 3px; }
+  .msg.mine .body { align-items: flex-end; }
+  .bubble { padding: 9px 12px; font-size: 13px; line-height: 1.55; word-break: break-word; }
+  .bubble.other { background: #fff; border-radius: 3px 14px 14px 14px; box-shadow: 0 5px 14px rgba(31, 61, 54, 0.05); }
+  .bubble.mine { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; border-radius: 14px 3px 14px 14px; box-shadow: 0 8px 18px rgba(47, 169, 140, 0.22); }
+  .msg time { font-size: 9px; color: #a6b5b0; }
+  .typing { display: flex; gap: 4px; align-items: center; padding: 13px 14px; }
+  .typing i { width: 5px; height: 5px; border-radius: 50%; background: #c3d2cd; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: 0.15s; }
+  .typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+
+  .quick-row { flex: 0 0 auto; padding: 8px 0 4px; border-top: 1px solid var(--line); margin: 0 -18px; padding-left: 14px; overflow-x: auto; white-space: nowrap; background: rgba(255, 255, 255, 0.72); scrollbar-width: none; }
+  .quick-row::-webkit-scrollbar { display: none; }
+  .quick-chip { display: inline-block; font-size: 11px; padding: 6px 11px; margin-right: 7px; border-radius: 12px; background: #fff; border: 1px solid var(--line); color: var(--ink-2); cursor: pointer; }
+  .chat-input-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 9px; padding: 10px 0 8px; background: #fff; margin: 0 -18px; padding-left: 16px; padding-right: 16px; border-top: 1px solid var(--line); }
+  .chat-input-bar input { flex: 1; height: 38px; padding: 0 14px; border-radius: 19px; border: none; background: #f4f8f6; font-size: 13px; color: var(--ink); font-family: inherit; outline: none; }
+  .chat-input-bar .send { width: 60px; height: 38px; border-radius: 19px; border: none; background: #eef3f1; color: #a9bab5; font-size: 13px; font-family: inherit; cursor: pointer; }
+  .chat-input-bar .send.on { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; box-shadow: 0 6px 14px rgba(47, 169, 140, 0.24); }
+
+  /* ---------------- 我的 ---------------- */
+  .profile-card { position: relative; padding: 18px 16px 6px; border-radius: 20px; background: linear-gradient(150deg, #fff, #f2fbf7); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(31, 61, 54, 0.07); overflow: hidden; }
+  .profile-card::after { content: ""; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, rgba(47, 169, 140, 0.16), rgba(47, 169, 140, 0)); }
+  .profile-top { display: flex; align-items: center; gap: 13px; position: relative; z-index: 2; }
+  .profile-top .avatar { width: 56px; height: 56px; font-size: 22px; }
+  .profile-main .name-line { display: flex; align-items: center; gap: 7px; }
+  .profile-main b { font-size: 19px; letter-spacing: 0.5px; }
+  .profile-main p { font-size: 11px; color: var(--ink-2); margin-top: 4px; }
+  .profile-main small { display: block; font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+  .profile-stats { position: relative; z-index: 2; display: flex; margin-top: 14px; padding: 11px 0 10px; border-top: 1px solid var(--line-soft); }
+  .pstat { flex: 1; text-align: center; position: relative; cursor: pointer; }
+  .pstat::after { content: ""; position: absolute; right: 0; top: 3px; width: 1px; height: 26px; background: var(--line-soft); }
+  .pstat:last-child::after { display: none; }
+  .pstat b { display: block; font-size: 19px; color: var(--primary-deep); font-family: "DIN Alternate", sans-serif; }
+  .pstat span { font-size: 10px; color: var(--ink-3); }
+
+  .cells { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .cell { display: flex; align-items: center; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+  .cell:last-child { border-bottom: none; }
+  .cell .ico { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex: 0 0 auto; }
+  .cell .main { flex: 1; min-width: 0; }
+  .cell .main b { display: block; font-size: 13px; font-weight: 500; }
+  .cell .main small { display: block; font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+  .cell .val { font-size: 11px; color: var(--ink-3); }
+  .cell .arrow { width: 7px; height: 7px; border-top: 1.5px solid #c6d3ce; border-right: 1.5px solid #c6d3ce; transform: rotate(45deg); flex: 0 0 auto; }
+  .ico-g { background: #e7f5f0; color: #21866e; }
+  .ico-a { background: #fcf3e3; color: #a5711f; }
+  .ico-b { background: #edf3fe; color: #3b6fd0; }
+  .ico-r { background: #fceeeb; color: #b04a3d; }
+  .ico-y { background: #f2f6f4; color: var(--ink-2); }
+
+  /* ---------------- 弹层 ---------------- */
+  .sheet-mask {
+    position: absolute; inset: 0; background: rgba(20, 38, 34, 0.36); opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease; z-index: 60; display: flex; align-items: flex-end;
+  }
+  .sheet-mask.show { opacity: 1; pointer-events: auto; }
+  .sheet {
+    width: 100%; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(24px); transition: transform 0.24s ease; max-height: 86%; overflow-y: auto;
+  }
+  .sheet-mask.show .sheet { transform: translateY(0); }
+  .sheet h3 { font-size: 16px; font-weight: 700; }
+  .sheet .sub { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+  .sheet textarea {
+    width: 100%; min-height: 96px; margin-top: 12px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fbfdfc; font-size: 13px; line-height: 1.6; color: var(--ink); font-family: inherit; resize: none; outline: none;
+  }
+  .sheet textarea:focus { border-color: rgba(47, 169, 140, 0.5); background: #fff; }
+  .sheet .counter { font-size: 10px; color: var(--ink-3); text-align: right; margin-top: 4px; }
+  .fake-imgs { display: flex; gap: 8px; margin-top: 10px; }
+  .fake-img { width: 62px; height: 62px; border-radius: 10px; border: 1px dashed #cfded8; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--ink-3); background: #f9fcfb; cursor: pointer; flex-direction: column; gap: 2px; }
+  .fake-img.filled { border-style: solid; background: linear-gradient(135deg, #e7f5f0, #d9f0e8); color: var(--primary-deep); }
+  .sheet-actions { display: flex; gap: 10px; margin-top: 14px; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 10px); background: rgba(24, 42, 37, 0.9); color: #fff;
+    font-size: 12px; padding: 9px 16px; border-radius: 18px; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 80; max-width: 82%;
+    text-align: center; line-height: 1.5;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------------- 侧栏 ---------------- */
+  .side { width: 320px; flex: 0 0 auto; }
+  .side .brand { display: flex; align-items: center; gap: 12px; }
+  .side .logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #4fc4a5, #2fa98c); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; box-shadow: 0 8px 20px rgba(47, 169, 140, 0.28); }
+  .side h1 { font-size: 22px; letter-spacing: 2px; }
+  .side .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .side .desc { font-size: 13px; color: var(--ink-2); line-height: 1.8; margin: 18px 0; }
+  .side .feature { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+  .side .feature i { width: 22px; height: 22px; border-radius: 7px; background: var(--primary-soft); color: var(--primary-deep); font-style: normal; font-size: 11px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 1px; }
+  .side .feature b { display: block; font-size: 13px; }
+  .side .feature p { font-size: 11.5px; color: var(--ink-3); line-height: 1.6; margin-top: 2px; }
+  .side .hint { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); line-height: 1.7; }
+  .side .hint b { color: var(--ink-2); }
+
+  @media (max-width: 900px) {
+    body { padding: 0; align-items: stretch; }
+    .stage { gap: 0; }
+    .side { display: none; }
+    .phone { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+    .phone::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="statusbar">
+      <span id="clock">9:41</span>
+      <span class="right">
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.4" height="4" rx="0.6"/><rect x="4" y="5" width="2.4" height="6" rx="0.6"/><rect x="8" y="2.6" width="2.4" height="8.4" rx="0.6"/><rect x="12" y="0.4" width="2.4" height="10.6" rx="0.6" opacity="0.45"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.6" y="1.2" width="17" height="8.6" rx="2.4"/><rect x="2.2" y="2.8" width="12" height="5.4" rx="1.2" fill="currentColor" stroke="none"/><path d="M19.4 3.8v3.4" stroke-linecap="round"/></svg>
+      </span>
+    </div>
+
+    <div class="navbar">
+      <button class="nav-back" id="navBack" onclick="App.back()">‹</button>
+      <span id="navTitle">工作台</span>
+    </div>
+
+    <div class="screen" id="screen"></div>
+
+    <nav class="tabbar" id="tabbar">
+      <button class="tab on" data-tab="home" onclick="App.tab('home')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        <span>工作台</span>
+      </button>
+      <button class="tab" data-tab="tasks" onclick="App.tab('tasks')">
+        <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 2.8h6v3H9z"/><path d="M8.6 11h6.8M8.6 15h6.8"/></svg>
+        <span>任务</span>
+      </button>
+      <button class="tab" data-tab="msg" onclick="App.tab('msg')">
+        <svg viewBox="0 0 24 24"><path d="M20.5 12.2c0 4.2-3.8 7.6-8.5 7.6-1 0-2-.15-2.9-.43L4.4 20.8l1.2-3.7C4.4 15.7 3.5 14 3.5 12.2c0-4.2 3.8-7.6 8.5-7.6s8.5 3.4 8.5 7.6z"/></svg>
+        <span class="dot-badge" id="unreadBadge">1</span>
+        <span>消息</span>
+      </button>
+      <button class="tab" data-tab="mine" onclick="App.tab('mine')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.2c.6-3.6 3.5-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <div class="sheet-mask" id="mask" onclick="App.maskClick(event)">
+      <div class="sheet" id="sheet"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">指</div>
+      <div>
+        <h1>指尖双体</h1>
+        <div class="sub">职员操作端 · 交互预览</div>
+      </div>
+    </div>
+    <p class="desc">本页是微信小程序工程的浏览器预览版，使用与小程序一致的配色、层级与文案，演示「任务接收与交付、联系直属上级」两条主链路。</p>
+
+    <div class="feature">
+      <i>1</i>
+      <div><b>任务闭环</b><p>待接收 → 进行中 → 待验收 → 验收通过 / 退回重交，全程留处理记录。</p></div>
+    </div>
+    <div class="feature">
+      <i>2</i>
+      <div><b>联系上级</b><p>仅开放与直属主管的一对一会话，支持常用语快捷发送与未读提醒。</p></div>
+    </div>
+    <div class="feature">
+      <i>3</i>
+      <div><b>个人档案</b><p>身份卡、可编辑资料、履历时间轴与软约赛事名次。</p></div>
+    </div>
+
+    <div class="hint">
+      <b>演示账号：</b>陈职员（E010，行政部，直属 李行政）<br />
+      交付后约 3 秒会收到主管自动验收回执，便于一次走完闭环。<br />
+      完整功能（登录核验、履历申诉、软约三赛程、设置）见同目录小程序工程。
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DAY = 86400000;
+  var now = Date.now();
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmt(ts, pattern) {
+    var d = new Date(ts);
+    var p = pattern || 'MM-DD HH:mm';
+    return p.replace('YYYY', d.getFullYear()).replace('MM', pad(d.getMonth() + 1))
+      .replace('DD', pad(d.getDate())).replace('HH', pad(d.getHours())).replace('mm', pad(d.getMinutes()));
+  }
+  function ago(ts) {
+    var diff = Date.now() - ts;
+    if (diff < 60000) return '刚刚';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    if (diff < DAY) return Math.floor(diff / 3600000) + ' 小时前';
+    if (diff < 2 * DAY) return '昨天 ' + fmt(ts, 'HH:mm');
+    return Math.floor(diff / DAY) + ' 天前';
+  }
+
+  var user = {
+    name: '陈职员', role: '职员', empNo: 'E010', dept: '行政部',
+    manager: '李行政', managerRole: '行政主管'
+  };
+
+  var tasks = [
+    {
+      id: 'T1001', no: 'RW-2026-001', title: '第 52 周软约赛事签到与现场引导',
+      type: '赛事保障', priority: 'high', status: 'pending', dueTs: now + 2 * DAY,
+      assigner: '李行政', createdText: '2 天前',
+      desc: '负责本周软约赛事的签到台布置、参赛人员签到与现场引导，确保 18:30 前场地就绪、名单无遗漏。',
+      reqs: ['提前 30 分钟到场，清点并布置签到台物料', '核对签到名单与参赛名单一致，异常及时上报', '赛事结束后 20 分钟内回收物料并回传现场照片'],
+      logs: [{ action: '发布任务', actor: '李行政', time: fmt(now - 2 * DAY, 'MM-DD HH:mm'), note: '' }]
+    },
+    {
+      id: 'T1002', no: 'RW-2026-002', title: '12 月部门物资盘点与台账更新',
+      type: '日常事务', priority: 'mid', status: 'doing', dueTs: now + DAY,
+      assigner: '李行政', createdText: '3 天前',
+      desc: '按部门盘点办公物资与低值易耗品，核对出入库记录后更新台账，差异项需注明原因。',
+      reqs: ['按区域逐项清点，不接受估算数据', '台账更新后与实物二次复核', '差异项单独列表，交主管确认'],
+      logs: [
+        { action: '发布任务', actor: '李行政', time: fmt(now - 3 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '接收任务', actor: '我', time: fmt(now - 2 * DAY, 'MM-DD HH:mm'), note: '' }
+      ]
+    },
+    {
+      id: 'T1003', no: 'RW-2026-003', title: '办公区安全巡检记录整理',
+      type: '安全检查', priority: 'mid', status: 'submitted', dueTs: now + DAY,
+      assigner: '李行政', createdText: '4 天前',
+      desc: '整理本周办公区安全巡检记录，包含消防器材、用电线路与安全通道三项检查结果。',
+      reqs: ['消防器材压力表读数逐台记录', '发现隐患当日上报，不隔天处理', '整理成表并附现场照片'],
+      deliverNote: '已完成本项工作，消防器材 12 台全部核压，隐患 1 处已上报维修。',
+      submittedText: fmt(now - 3 * 3600000, 'MM-DD HH:mm'),
+      logs: [
+        { action: '发布任务', actor: '李行政', time: fmt(now - 4 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '接收任务', actor: '我', time: fmt(now - 3 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '提交交付', actor: '我', time: fmt(now - 3 * 3600000, 'MM-DD HH:mm'), note: '已完成本项工作，消防器材 12 台全部核压，隐患 1 处已上报维修。' }
+      ]
+    },
+    {
+      id: 'T1004', no: 'RW-2026-004', title: '员工活动物料采买与报销单提交',
+      type: '行政支持', priority: 'low', status: 'done', dueTs: now - 2 * DAY,
+      assigner: '李行政', createdText: '6 天前',
+      desc: '根据活动清单完成物料采买，取得合规票据并在系统内提交报销单。',
+      reqs: ['三家比价，保留比价截图', '票据抬头与税号不得出错', '报销单与实物清单一并提交'],
+      deliverNote: '三家比价后完成采买，票据齐全，报销单已提交财务。',
+      reviewNote: '完成质量好，材料齐全，通过。', reviewScore: 96,
+      reviewedText: fmt(now - 2 * DAY, 'YYYY-MM-DD HH:mm'),
+      logs: [
+        { action: '发布任务', actor: '李行政', time: fmt(now - 6 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '接收任务', actor: '我', time: fmt(now - 5 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '提交交付', actor: '我', time: fmt(now - 3 * DAY, 'MM-DD HH:mm'), note: '三家比价后完成采买，票据齐全，报销单已提交财务。' },
+        { action: '验收通过', actor: '李行政', time: fmt(now - 2 * DAY, 'MM-DD HH:mm'), note: '完成质量好，材料齐全，通过。' }
+      ]
+    },
+    {
+      id: 'T1005', no: 'RW-2026-005', title: '新版工牌信息核对与签收',
+      type: '信息核对', priority: 'high', status: 'returned', dueTs: now + 2 * DAY,
+      assigner: '李行政', createdText: '5 天前',
+      desc: '核对新版工牌的姓名、工号、部门与照片信息，确认无误后组织签收。',
+      reqs: ['逐人核对四项信息，错项当场登记', '签收表需本人签字，不得代签', '核对完成后回传签收表扫描件'],
+      deliverNote: '工牌信息已逐人核对，提交核对表与签收表。',
+      reviewNote: '核对表缺少 3 名新员工信息，照片规格也不符合要求，请补齐后重新提交。',
+      reviewedText: fmt(now - DAY, 'YYYY-MM-DD HH:mm'),
+      logs: [
+        { action: '发布任务', actor: '李行政', time: fmt(now - 5 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '接收任务', actor: '我', time: fmt(now - 4 * DAY, 'MM-DD HH:mm'), note: '' },
+        { action: '提交交付', actor: '我', time: fmt(now - 2 * DAY, 'MM-DD HH:mm'), note: '工牌信息已逐人核对，提交核对表与签收表。' },
+        { action: '验收退回', actor: '李行政', time: fmt(now - DAY, 'MM-DD HH:mm'), note: '核对表缺少 3 名新员工信息，照片规格也不符合要求，请补齐后重新提交。' }
+      ]
+    }
+  ];
+
+  var messages = [
+    { mine: false, text: '本周软约现场的签到台还是你负责，物料清单我发你一份。', time: '12-18 09:20' },
+    { mine: true, text: '好的主管，我上午先清点物料，有问题随时找您。', time: '12-18 09:34' },
+    { mine: false, text: '另外工牌核对那条我退回了，你看下意见，今天补一版给我。', time: '12-21 09:12' }
+  ];
+
+  var notices = [
+    { title: '赛事提醒', content: '本周周赛正在进行，你的实时名次为第 3 名，可在「软约统计」查看。', time: '5 小时前', read: false },
+    { title: '任务已验收', content: '「员工活动物料采买与报销单提交」已通过验收，评分 96。', time: '2 天前', read: true },
+    { title: '履历审批提醒', content: '你提交的「外部培训 · 数据合规专题」正在等待直属上级审批。', time: '1 天前', read: true }
+  ];
+
+  var state = {
+    tab: 'home',
+    filter: 'all',
+    currentTaskId: '',
+    chatting: false,
+    typing: false,
+    unread: 1,
+    draft: '',
+    deliverText: '',
+    deliverImgs: 0,
+    autoReviewTimer: null,
+    replyTimer: null,
+    toastTimer: null
+  };
+
+  var FILTERS = [
+    { key: 'all', label: '全部' },
+    { key: 'pending', label: '待接收' },
+    { key: 'doing', label: '进行中' },
+    { key: 'submitted', label: '待验收' },
+    { key: 'returned', label: '已退回' },
+    { key: 'done', label: '已完成' }
+  ];
+
+  var STATUS_TEXT = { pending: '待接收', doing: '进行中', submitted: '待验收', done: '已完成', returned: '已退回' };
+  var STATUS_DESC = {
+    pending: '任务已发布，请及时接收并安排时间',
+    doing: '已接收，请在截止时间前完成交付',
+    submitted: '交付已提交，等待主管验收',
+    done: '已通过验收，任务闭环完成',
+    returned: '任务被退回，请按意见修改后重新交付'
+  };
+  var PRIO_TEXT = { high: '高', mid: '中', low: '低' };
+
+  function dueLabel(t) {
+    if (t.status === 'done') return '已完成';
+    var diff = t.dueTs - Date.now();
+    if (diff < 0) return '已逾期 ' + Math.max(1, Math.ceil(-diff / DAY)) + ' 天';
+    if (diff < DAY) return '今天 ' + fmt(t.dueTs, 'HH:mm') + ' 截止';
+    return '剩余 ' + Math.ceil(diff / DAY) + ' 天';
+  }
+
+  function taskById(id) {
+    for (var i = 0; i < tasks.length; i++) if (tasks[i].id === id) return tasks[i];
+    return null;
+  }
+
+  function countBy(status) {
+    return tasks.filter(function (t) { return t.status === status; }).length;
+  }
+
+  function stats() {
+    return {
+      pending: countBy('pending'),
+      doing: countBy('doing'),
+      submitted: countBy('submitted'),
+      returned: countBy('returned'),
+      done: countBy('done')
+    };
+  }
+
+  function esc(str) {
+    return ('' + str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ------------------------- 片段 ------------------------- */
+
+  function taskCardHtml(t) {
+    var overdue = t.status !== 'done' && t.dueTs < Date.now();
+    return '' +
+      '<div class="card task-card" onclick="App.openTask(\'' + t.id + '\')">' +
+      '<div class="task-top"><span class="pill pill-' + t.status + '">' + STATUS_TEXT[t.status] + '</span>' +
+      '<span class="task-due ' + (overdue ? 'warn' : '') + '">' + dueLabel(t) + '</span></div>' +
+      '<div class="task-title">' + esc(t.title) + '</div>' +
+      '<div class="task-meta"><span>' + t.assigner + ' · ' + t.type + '</span><span>·</span><span>' + t.no + '</span></div>' +
+      '</div>';
+  }
+
+  function noticeHtml(n) {
+    return '<div class="notice-item"><span class="notice-dot ' + (n.read ? 'read' : '') + '"></span>' +
+      '<div class="notice-main"><div class="notice-head"><span class="notice-title">' + esc(n.title) + '</span>' +
+      '<span class="notice-time">' + esc(n.time) + '</span></div>' +
+      '<div class="notice-content">' + esc(n.content) + '</div></div></div>';
+  }
+
+  /* ------------------------- 页面 ------------------------- */
+
+  function renderHome() {
+    var s = stats();
+    var grade = new Date().getHours() < 12 ? '上午好' : (new Date().getHours() < 18 ? '下午好' : '晚上好');
+    var todo = tasks.filter(function (t) { return t.status !== 'done'; }).sort(function (a, b) { return a.dueTs - b.dueTs; }).slice(0, 3);
+
+    return '' +
+      '<div class="hero">' +
+      '<div class="hero-row">' +
+      '<div><div class="hero-hi">' + grade + '，</div><div class="hero-name">' + user.name + '</div>' +
+      '<div class="hero-tags"><span class="tag-role">' + user.role + '</span><span class="hero-dept">' + user.dept + ' · ' + user.empNo + '</span></div></div>' +
+      '<div class="avatar lg">' + user.name.charAt(0) + '</div>' +
+      '</div>' +
+      '<div class="leader" onclick="App.goChat()">' +
+      '<div><div class="leader-label">我的直属上级</div><div class="leader-line">' + user.manager + '<span>' + user.managerRole + '</span></div></div>' +
+      '<span class="leader-btn">去联系 ›</span>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="stat-card">' +
+      '<div class="stat" onclick="App.goTasks(\'pending\')"><b>' + s.pending + '</b><span>待接收</span></div>' +
+      '<div class="stat" onclick="App.goTasks(\'doing\')"><b>' + s.doing + '</b><span>进行中</span></div>' +
+      '<div class="stat" onclick="App.goTasks(\'submitted\')"><b>' + s.submitted + '</b><span>待验收</span></div>' +
+      '<div class="stat" onclick="App.goTasks(\'done\')"><b>' + s.done + '</b><span>已完成</span></div>' +
+      '</div>' +
+
+      '<div class="quick-card">' +
+      '<div class="quick" onclick="App.goTasks(\'all\')"><div class="quick-icon" style="background:#e7f5f0;color:#21866e">任</div><span class="quick-label">我的任务</span></div>' +
+      '<div class="quick" onclick="App.goChat()"><div class="quick-icon" style="background:#edf3fe;color:#3b6fd0">联</div><span class="quick-label">联系上级</span></div>' +
+      '<div class="quick" onclick="App.tab(\'mine\')"><div class="quick-icon" style="background:#fcf3e3;color:#a5711f">历</div><span class="quick-label">我的履历</span></div>' +
+      '<div class="quick" onclick="App.toast(\'软约统计：周赛第 3 名，已获月赛资格\')"><div class="quick-icon" style="background:#fceeeb;color:#b04a3d">赛</div><span class="quick-label">软约统计</span></div>' +
+      '</div>' +
+
+      '<div class="sec-head"><span class="sec-title">待办任务</span><span class="sec-more" onclick="App.goTasks(\'all\')">全部任务 ›</span></div>' +
+      (todo.length ? todo.map(taskCardHtml).join('')
+        : '<div class="card empty"><div class="empty-icon">✓</div><p>当前没有待办任务<br>可以到「任务」里看看已完成记录</p></div>') +
+
+      '<div class="sec-head"><span class="sec-title">最近通知</span></div>' +
+      '<div class="card">' + notices.map(noticeHtml).join('') + '</div>';
+  }
+
+  function renderTasks() {
+    var s = stats();
+    var list = state.filter === 'all' ? tasks.slice() : tasks.filter(function (t) { return t.status === state.filter; });
+    var order = { pending: 0, doing: 1, submitted: 2, returned: 3, done: 4 };
+    list.sort(function (a, b) {
+      if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+      return a.dueTs - b.dueTs;
+    });
+
+    var chips = FILTERS.map(function (f) {
+      var count = f.key === 'all' ? s.pending + s.doing + s.submitted + s.returned
+        : f.key === 'pending' ? s.pending : f.key === 'doing' ? s.doing
+          : f.key === 'submitted' ? s.submitted : f.key === 'returned' ? s.returned : s.done;
+      return '<button class="chip ' + (state.filter === f.key ? 'on' : '') + '" onclick="App.filter(\'' + f.key + '\')">' +
+        f.label + (count > 0 ? '<em>' + count + '</em>' : '') + '</button>';
+    }).join('');
+
+    var cards = list.map(function (t) {
+      var overdue = t.status !== 'done' && t.dueTs < Date.now();
+      return '<div class="card tcard" onclick="App.openTask(\'' + t.id + '\')">' +
+        '<div class="task-top"><div class="tags"><span class="pill pill-' + t.status + '">' + STATUS_TEXT[t.status] + '</span>' +
+        '<span class="prio ' + t.priority + '">' + PRIO_TEXT[t.priority] + '优先级</span></div>' +
+        '<span class="task-due ' + (overdue ? 'warn' : '') + '">' + dueLabel(t) + '</span></div>' +
+        '<div class="task-title">' + esc(t.title) + '</div>' +
+        '<div class="task-meta"><span>' + t.no + '</span><span>·</span><span>' + t.type + '</span></div>' +
+        '<div class="foot"><span class="from">' + t.assigner + ' 发布于 ' + t.createdText + '</span>' +
+        (t.status === 'pending' ? '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();App.acceptTask(\'' + t.id + '\')">接收</button>'
+          : t.status === 'doing' || t.status === 'returned' ? '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();App.openDeliver(\'' + t.id + '\')">去交付</button>'
+            : t.status === 'submitted' ? '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();">等待验收</button>'
+              : '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();App.openTask(\'' + t.id + '\')">查看记录</button>') +
+        '</div></div>';
+    }).join('');
+
+    return '<div class="card summary"><div><h3>' +
+      (s.pending + s.doing + s.submitted + s.returned > 0 ? '共 ' + (s.pending + s.doing + s.submitted + s.returned) + ' 项任务待处理' : '所有任务都已处理完毕') +
+      '</h3><p>直属上级 ' + user.manager + ' · ' + user.managerRole + '</p></div>' +
+      '<div class="side"><b>' + s.pending + '</b><span>待接收</span></div></div>' +
+      '<div class="chips">' + chips + '</div>' +
+      (cards || '<div class="card empty"><div class="empty-icon">☰</div><p>该状态下暂无任务</p></div>');
+  }
+
+  function stepsHtml(t) {
+    var step1 = t.status === 'pending' ? 'active' : 'done';
+    var step2 = (t.status === 'doing' || t.status === 'returned') ? 'active'
+      : (t.status === 'submitted' || t.status === 'done') ? 'done' : '';
+    var step3 = t.status === 'submitted' ? 'active' : t.status === 'done' ? 'done' : '';
+    function row(state, no, label) {
+      return '<div class="step ' + state + '"><i>' + (state === 'done' ? '✓' : no) + '</i><span>' + label + '</span></div>';
+    }
+    return '<div class="card steps">' + row(step1, 1, '接收任务') + row(step2, 2, '提交交付') + row(step3, 3, '主管验收') + '</div>';
+  }
+
+  function renderDetail() {
+    var t = taskById(state.currentTaskId);
+    if (!t) return '<div class="empty"><p>任务不存在</p></div>';
+
+    var imgsHtml = '';
+    if (t.deliverImgs) {
+      imgsHtml = '<div class="fake-imgs">';
+      for (var gi = 0; gi < t.deliverImgs; gi++) {
+        imgsHtml += '<div class="fake-img filled"><span style="font-size:11px">凭证 ' + (gi + 1) + '</span></div>';
+      }
+      imgsHtml += '</div>';
+    }
+
+    var deliver = t.deliverNote ? '<div class="card"><div class="sec-head" style="margin-top:0"><span class="sec-title">交付记录</span>' +
+      '<span class="sec-more">' + (t.submittedText || '') + '</span></div><p class="para">' + esc(t.deliverNote) + '</p>' +
+      imgsHtml + '</div>' : '';
+
+    var review = t.status === 'done' ? '<div class="card"><div class="sec-head" style="margin-top:0"><span class="sec-title">验收结果</span>' +
+      '<span class="sec-more">' + t.assigner + '</span></div>' +
+      '<div class="score-row"><div class="score-badge">' + (t.reviewScore || '—') + '</div>' +
+      '<div class="score-main"><b>验收通过</b><p>' + esc(t.reviewNote) + '</p></div></div>' +
+      '<p style="font-size:10px;color:var(--ink-3);margin-top:8px">验收时间 ' + (t.reviewedText || '') + '</p></div>' : '';
+
+    var returned = t.status === 'returned' ? '<div class="backbox"><b>主管退回意见</b><p>' + esc(t.reviewNote) + '</p>' +
+      '<small>' + (t.reviewedText || '') + ' · ' + t.assigner + '</small></div>' : '';
+
+    var waiting = t.status === 'submitted' ? '<div class="tipbox"><b>已提交，等待 ' + t.assigner + ' 验收</b>' +
+      '<p>主管通常会在 24 小时内处理；预览环境中约 3 秒后自动回执验收结果。</p></div>' : '';
+
+    var actions = '';
+    if (t.status === 'pending') actions = '<button class="btn btn-ghost" onclick="App.goChat()">联系主管</button><button class="btn btn-primary" onclick="App.acceptTask(\'' + t.id + '\',true)">接收任务</button>';
+    else if (t.status === 'doing' || t.status === 'returned') actions = '<button class="btn btn-ghost" onclick="App.goChat()">联系主管</button><button class="btn btn-primary" onclick="App.openDeliver(\'' + t.id + '\')">去交付</button>';
+    else if (t.status === 'submitted') actions = '<button class="btn btn-ghost btn-block" disabled style="opacity:.6">等待主管验收</button>';
+    else actions = '<button class="btn btn-primary btn-block" onclick="App.tab(\'tasks\')">返回任务列表</button>';
+
+    return '' +
+      '<div class="status-card ' + t.status + '"><div class="txt"><b>' + STATUS_TEXT[t.status] + '</b><span>' + STATUS_DESC[t.status] + '</span></div>' +
+      '<div class="side"><span>' + (t.status === 'done' ? '完成于' : '截止时间') + '</span><b>' + fmt(t.dueTs, 'MM-DD HH:mm') + '</b></div></div>' +
+      stepsHtml(t) +
+      '<div class="card"><div class="detail-title">' + esc(t.title) + '</div>' +
+      '<div class="detail-tags"><span class="pill pill-' + t.status + '">' + STATUS_TEXT[t.status] + '</span>' +
+      '<span class="tag tag-gray">' + t.type + '</span>' +
+      '<span class="tag ' + (t.priority === 'high' ? 'tag-danger' : t.priority === 'mid' ? 'tag-warn' : 'tag-gray') + '">' + PRIO_TEXT[t.priority] + '优先级</span></div>' +
+      '<div class="hr"></div>' +
+      '<div class="row"><span class="k">任务编号</span><span class="v">' + t.no + '</span></div>' +
+      '<div class="row"><span class="k">发布人</span><span class="v">' + t.assigner + ' · ' + user.managerRole + '</span></div>' +
+      '<div class="row"><span class="k">发布时间</span><span class="v">' + t.createdText + '</span></div>' +
+      '<div class="row"><span class="k">截止时间</span><span class="v ' + (t.dueTs < Date.now() && t.status !== 'done' ? 'warn' : '') + '">' + fmt(t.dueTs, 'YYYY-MM-DD HH:mm') + '（' + dueLabel(t) + '）</span></div>' +
+      '<div class="row"><span class="k">所属部门</span><span class="v">' + user.dept + '</span></div></div>' +
+
+      '<div class="card"><div class="sec-head" style="margin-top:0"><span class="sec-title">任务要求</span></div>' +
+      '<p class="para">' + esc(t.desc) + '</p>' +
+      '<div class="reqs">' + t.reqs.map(function (r, i) {
+        return '<div class="req"><i>' + (i + 1) + '</i><p>' + esc(r) + '</p></div>';
+      }).join('') + '</div></div>' +
+
+      waiting + returned + deliver + review +
+
+      '<div class="card"><div class="sec-head" style="margin-top:0"><span class="sec-title">处理记录</span></div><div class="timeline">' +
+      t.logs.map(function (log, i) {
+        return '<div class="tl"><div class="tl-axis"><i></i>' + (i < t.logs.length - 1 ? '<u></u>' : '') + '</div>' +
+          '<div class="tl-body"><div class="h"><b>' + esc(log.action) + '</b><span>' + log.time + '</span></div>' +
+          '<small>' + esc(log.actor) + '</small>' +
+          (log.note ? '<div class="note">' + esc(log.note) + '</div>' : '') + '</div></div>';
+      }).join('') + '</div></div>' +
+
+      '<div class="sticky-actions">' + actions + '</div>';
+  }
+
+  function renderChat() {
+    var bubbles = '';
+    var lastDay = '';
+    messages.forEach(function (m) {
+      var day = m.time.slice(0, 5);
+      if (day !== lastDay) {
+        bubbles += '<div class="chat-day">' + day + '</div>';
+        lastDay = day;
+      }
+      bubbles += '<div class="msg ' + (m.mine ? 'mine' : '') + '">' +
+        '<div class="avatar sm" style="' + (m.mine ? '' : 'background:#B9CBC5') + '">' + (m.mine ? '陈' : '李') + '</div>' +
+        '<div class="body"><div class="bubble ' + (m.mine ? 'mine' : 'other') + '">' + esc(m.text) + '</div>' +
+        '<time>' + m.time.slice(6) + '</time></div></div>';
+    });
+
+    if (state.typing) {
+      bubbles += '<div class="msg"><div class="avatar sm" style="background:#B9CBC5">李</div>' +
+        '<div class="body"><div class="bubble other typing"><i></i><i></i><i></i></div></div></div>';
+    }
+
+    var quicks = ['收到，马上处理', '我今天下班前给您', '材料已发您邮箱', '已完成，请您验收'].map(function (q) {
+      return '<span class="quick-chip" onclick="App.quick(\'' + q + '\')">' + q + '</span>';
+    }).join('');
+
+    return '<div class="chat-peer"><div class="avatar sm" style="background:#B9CBC5">李</div>' +
+      '<div class="main"><div class="name-line"><b>' + user.manager + '</b><span class="role-tag">直属上级</span></div>' +
+      '<small>' + user.managerRole + ' · 行政部</small></div><span class="hint">仅直属沟通</span></div>' +
+      '<div class="chat-list" id="chatList">' + bubbles + '</div>' +
+      '<div class="quick-row">' + quicks + '</div>' +
+      '<div class="chat-input-bar"><input id="chatInput" placeholder="给 ' + user.manager + ' 发消息" value="' + esc(state.draft) + '" oninput="App.onDraft(this.value)" />' +
+      '<button class="send ' + (state.draft.trim() ? 'on' : '') + '" id="sendBtn" onclick="App.send()">发送</button></div>';
+  }
+
+  function renderMine() {
+    return '<div class="profile-card"><div class="profile-top"><div class="avatar">陈</div>' +
+      '<div class="profile-main"><div class="name-line"><b>' + user.name + '</b><span class="tag-role">' + user.role + '</span></div>' +
+      '<p>' + user.empNo + ' · ' + user.dept + '</p><small>直属上级 ' + user.manager + ' · ' + user.managerRole + '</small></div></div>' +
+      '<div class="profile-stats">' +
+      '<div class="pstat" onclick="App.toast(\'软约统计：周赛第 3 名，已获月赛资格\')"><b>3</b><span>参赛次数</span></div>' +
+      '<div class="pstat" onclick="App.toast(\'荣誉履历：软约第 51 周周冠军\')"><b>2</b><span>荣誉数</span></div>' +
+      '<div class="pstat" onclick="App.openResume()"><b>5</b><span>履历条数</span></div>' +
+      '</div></div>' +
+
+      '<div class="cells">' +
+      '<div class="cell" onclick="App.toast(\'个人信息页：手机号、邮箱、简介可自助修改\')"><div class="ico ico-g">资</div><div class="main"><b>个人信息</b><small>手机号、邮箱、简介与紧急联系人</small></div><span class="arrow"></span></div>' +
+      '<div class="cell" onclick="App.openResume()"><div class="ico ico-a">历</div><div class="main"><b>我的履历</b><small>荣誉、培训、项目与岗位变动记录</small></div><span class="val">5 条</span><span class="arrow"></span></div>' +
+      '<div class="cell" onclick="App.goTasks(\'all\')"><div class="ico ico-b">任</div><div class="main"><b>我的任务</b><small>待接收 ' + stats().pending + ' · 进行中 ' + stats().doing + ' · 待验收 ' + stats().submitted + '</small></div><span class="arrow"></span></div>' +
+      '<div class="cell" onclick="App.toast(\'软约统计页：周赛 / 月赛 / 决赛三个赛程\')"><div class="ico ico-r">赛</div><div class="main"><b>软约统计</b><small>周赛 / 月赛 / 决赛名单与排名</small></div><span class="arrow"></span></div>' +
+      '<div class="cell" onclick="App.toast(\'设置页：通知开关、协议、关于与退出登录\')"><div class="ico ico-y">设</div><div class="main"><b>设置</b><small>通知开关、协议、关于与退出登录</small></div><span class="arrow"></span></div>' +
+      '</div>' +
+      '<p style="text-align:center;font-size:10px;color:#a6b5b0;margin:22px 0 6px">指尖双体 · 职员端 v1.0.0</p>' +
+      '<p style="text-align:center;font-size:10px;color:#bcc9c4">预览版仅演示核心链路，完整页面见小程序工程</p>';
+  }
+
+  var resumes = [
+    { tag: '荣誉获奖', tone: 'tag-warn', month: '2026 年 11 月', title: '软约第 51 周周赛 · 周冠军（第 2 名）', source: '系统自动', status: '已生效', cls: '' },
+    { tag: '培训经历', tone: 'tag-gray', month: '2026 年 11 月', title: '内部培训 · 安全生产与消防演练', source: '本人提交', status: '已生效', cls: '' },
+    { tag: '培训经历', tone: 'tag-gray', month: '2026 年 12 月', title: '外部培训 · 数据合规专题（申请）', source: '本人提交', status: '待审核', cls: 'pending' },
+    { tag: '项目经历', tone: 'tag-gray', month: '2026 年 10 月', title: '行政部 5S 改造项目', source: '本人提交', status: '已驳回', cls: 'rejected' },
+    { tag: '岗位变动', tone: 'tag-info', month: '2024 年 9 月', title: '入职 · 行政部 · 职员', source: '管理员录入', status: '已生效', cls: '' }
+  ];
+
+  function renderResume() {
+    return '<div class="card summary"><div><h3>我的履历</h3><p>共 5 条 · 荣誉由系统自动写入</p></div>' +
+      '<div class="side"><b>2</b><span>荣誉</span></div></div>' +
+      '<div class="chips"><button class="chip on">全部</button><button class="chip">荣誉</button><button class="chip">岗位变动</button><button class="chip">培训</button><button class="chip">项目</button></div>' +
+      resumes.map(function (r) {
+        return '<div class="card"><div class="task-top"><span class="tag ' + r.tone + '">' + r.tag + '</span>' +
+          '<span class="task-due">' + r.month + '</span></div>' +
+          '<div class="task-title" style="font-size:14px">' + esc(r.title) + '</div>' +
+          '<div class="task-meta"><span class="tag tag-gray">' + r.source + '</span>' +
+          '<span style="color:' + (r.cls === 'pending' ? '#d99a3b' : r.cls === 'rejected' ? '#d96a5c' : '#21866e') + '">' + r.status + '</span></div></div>';
+      }).join('') +
+      '<p style="text-align:center;font-size:10px;color:#bcc9c4;margin-top:14px">小程序内支持筛选、展开详情、撤回申请与新增履历</p>';
+  }
+
+  /* ------------------------- 渲染入口 ------------------------- */
+
+  var TITLES = { home: '工作台', tasks: '我的任务', msg: '消息', mine: '我的', detail: '任务详情', resume: '我的履历' };
+
+  function render() {
+    var screen = document.getElementById('screen');
+    var title = document.getElementById('navTitle');
+    var back = document.getElementById('navBack');
+    var tabbar = document.getElementById('tabbar');
+
+    screen.classList.toggle('flex', state.tab === 'msg');
+    tabbar.classList.toggle('hidden', state.tab === 'detail' || state.tab === 'resume');
+    back.classList.toggle('show', state.tab === 'detail' || state.tab === 'resume');
+
+    title.textContent = TITLES[state.tab] || '指尖双体';
+
+    if (state.tab === 'home') screen.innerHTML = renderHome();
+    else if (state.tab === 'tasks') screen.innerHTML = renderTasks();
+    else if (state.tab === 'detail') screen.innerHTML = renderDetail();
+    else if (state.tab === 'msg') screen.innerHTML = renderChat();
+    else if (state.tab === 'mine') screen.innerHTML = renderMine();
+    else if (state.tab === 'resume') screen.innerHTML = renderResume();
+
+    var badge = document.getElementById('unreadBadge');
+    if (badge) badge.classList.toggle('show', state.unread > 0);
+
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === state.tab);
+    }
+
+    if (state.tab === 'msg') {
+      var list = document.getElementById('chatList');
+      if (list) list.scrollTop = list.scrollHeight;
+      var input = document.getElementById('chatInput');
+      if (input && !state.draft) input.value = '';
+    } else {
+      screen.scrollTop = state.tab === 'detail' ? screen.scrollTop : 0;
+    }
+  }
+
+  function scrollChat() {
+    var list = document.getElementById('chatList');
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+
+  /* ------------------------- 交互 ------------------------- */
+
+  var App = {
+    tab: function (tab) {
+      if (tab === 'msg') state.unread = 0;
+      state.tab = tab;
+      if (tab === 'tasks') state.filter = 'all';
+      render();
+    },
+
+    goTasks: function (filter) {
+      state.filter = filter || 'all';
+      state.tab = 'tasks';
+      render();
+    },
+
+    goChat: function () {
+      state.tab = 'msg';
+      state.unread = 0;
+      render();
+    },
+
+    openTask: function (id) {
+      state.backTab = 'tasks';
+      state.currentTaskId = id;
+      state.tab = 'detail';
+      render();
+    },
+
+    openResume: function () {
+      state.backTab = 'mine';
+      state.tab = 'resume';
+      render();
+    },
+
+    back: function () {
+      state.tab = state.backTab || 'tasks';
+      render();
+    },
+
+    filter: function (key) {
+      state.filter = key;
+      render();
+    },
+
+    toast: function (text) {
+      var el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+    },
+
+    acceptTask: function (id) {
+      var t = taskById(id);
+      if (!t || t.status !== 'pending') return;
+      t.status = 'doing';
+      t.logs.push({ action: '接收任务', actor: '我', time: fmt(Date.now(), 'MM-DD HH:mm'), note: '' });
+      App.toast('已接收，记得在截止时间前交付');
+      render();
+    },
+
+    openDeliver: function (id) {
+      state.currentTaskId = id;
+      state.deliverText = '';
+      state.deliverImgs = 0;
+      var mask = document.getElementById('mask');
+      var sheet = document.getElementById('sheet');
+      sheet.innerHTML = '' +
+        '<h3>提交交付</h3>' +
+        '<p class="sub">交付给 ' + user.manager + ' 验收，提交后任务进入「待验收」</p>' +
+        '<textarea id="deliverText" placeholder="写清完成情况、关键结果与遗留问题，至少 10 个字" oninput="App.onDeliverInput(this.value)"></textarea>' +
+        '<div class="counter" id="deliverCounter">0/300</div>' +
+        '<div class="fake-imgs"><div class="fake-img" id="fakeImg" onclick="App.addFakeImg()"><span style="font-size:15px">+</span><span>材料图</span></div></div>' +
+        '<div class="sheet-actions"><button class="btn btn-ghost" style="flex:1" onclick="App.closeSheet()">取消</button>' +
+        '<button class="btn btn-primary" style="flex:1.4" onclick="App.submitDeliver()">提交交付</button></div>';
+      mask.classList.add('show');
+      setTimeout(function () {
+        var ta = document.getElementById('deliverText');
+        if (ta) ta.focus();
+      }, 240);
+    },
+
+    closeSheet: function () {
+      var mask = document.getElementById('mask');
+      mask.classList.remove('show');
+    },
+
+    maskClick: function (event) {
+      if (event.target.id === 'mask') App.closeSheet();
+    },
+
+    onDeliverInput: function (value) {
+      state.deliverText = value;
+      var counter = document.getElementById('deliverCounter');
+      if (counter) counter.textContent = value.length + '/300';
+    },
+
+    addFakeImg: function () {
+      var img = document.getElementById('fakeImg');
+      if (!img || img.classList.contains('filled')) return;
+      if (state.deliverImgs >= 3) return;
+      state.deliverImgs += 1;
+      img.classList.add('filled');
+      img.innerHTML = '<span style="font-size:11px">凭证 ' + state.deliverImgs + '</span>';
+    },
+
+    submitDeliver: function () {
+      var text = (state.deliverText || '').trim();
+      if (text.length < 10) {
+        App.toast('交付说明至少写 10 个字');
+        return;
+      }
+      var t = taskById(state.currentTaskId);
+      if (!t || (t.status !== 'doing' && t.status !== 'returned')) {
+        App.toast('该任务当前不可交付');
+        return;
+      }
+      t.status = 'submitted';
+      t.deliverNote = text;
+      t.submittedText = fmt(Date.now(), 'MM-DD HH:mm');
+      t.deliverImgs = state.deliverImgs;
+      t.logs.push({ action: '提交交付', actor: '我', time: t.submittedText, note: text });
+      App.closeSheet();
+      App.toast('交付已提交，等待主管验收');
+      state.tab = 'detail';
+      render();
+
+      if (state.autoReviewTimer) clearTimeout(state.autoReviewTimer);
+      state.autoReviewTimer = setTimeout(function () {
+        var task = taskById(t.id);
+        if (!task || task.status !== 'submitted') return;
+        task.status = 'done';
+        task.reviewScore = 95;
+        task.reviewNote = '已按要求完成，材料齐全，验收通过。';
+        task.reviewedText = fmt(Date.now(), 'YYYY-MM-DD HH:mm');
+        task.logs.push({ action: '验收通过', actor: user.manager, time: fmt(Date.now(), 'MM-DD HH:mm'), note: task.reviewNote });
+        notices.unshift({ title: '任务已验收', content: '「' + task.title + '」已通过验收，评分 95。', time: '刚刚', read: false });
+        App.toast('主管已验收通过');
+        if (state.tab === 'detail' && state.currentTaskId === task.id) render();
+      }, 3000);
+    },
+
+    onDraft: function (value) {
+      state.draft = value;
+      var btn = document.getElementById('sendBtn');
+      if (btn) btn.classList.toggle('on', !!value.trim());
+    },
+
+    quick: function (text) {
+      state.draft = text;
+      App.send();
+    },
+
+    send: function () {
+      var text = (state.draft || '').trim();
+      if (!text) return;
+      messages.push({ mine: true, text: text, time: fmt(Date.now(), 'MM-DD HH:mm') });
+      state.draft = '';
+      state.typing = true;
+      render();
+      scrollChat();
+
+      if (state.replyTimer) clearTimeout(state.replyTimer);
+      state.replyTimer = setTimeout(function () {
+        state.typing = false;
+        messages.push({ mine: false, text: pickReply(text), time: fmt(Date.now(), 'MM-DD HH:mm') });
+        if (state.tab === 'msg') {
+          render();
+          scrollChat();
+        }
+      }, 1500);
+    }
+  };
+
+  function pickReply(text) {
+    if (text.indexOf('验收') >= 0) return '好的，我这边今天安排验收，看完给你意见。';
+    if (text.indexOf('材料') >= 0 || text.indexOf('邮箱') >= 0) return '收到，我晚点看，有问题再找你。';
+    if (text.indexOf('下班') >= 0 || text.indexOf('今天') >= 0) return '好，注意时间，别拖到截止前。';
+    return '好的，收到。';
+  }
+
+  window.App = App;
+
+  /* 时钟 */
+  function tick() {
+    var d = new Date();
+    document.getElementById('clock').textContent = d.getHours() + ':' + pad(d.getMinutes());
+  }
+  tick();
+  setInterval(tick, 30000);
+
+  render();
+})();
+</script>
+</body>
+</html>

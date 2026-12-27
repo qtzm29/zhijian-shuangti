@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>指尖双体 · 财务主管端 预览</title>
+<style>
+  :root {
+    --bg: #f3f7f5;
+    --card: #ffffff;
+    --ink: #1f2e2a;
+    --ink-2: #5d6e69;
+    --ink-3: #94a49f;
+    --line: #e9f0ec;
+    --line-soft: #f1f6f3;
+    --primary: #2fa98c;
+    --primary-deep: #21866e;
+    --primary-soft: #e7f5f0;
+    --warn: #d99a3b;
+    --warn-soft: #fcf3e3;
+    --danger: #d96a5c;
+    --danger-soft: #fceeeb;
+    --info: #5b8def;
+    --info-soft: #edf3fe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 32px 24px;
+    background: radial-gradient(120% 70% at 50% 0%, #e6f6f0 0%, #f4f8f6 45%, #eef4f1 100%);
+    color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { display: flex; align-items: center; gap: 56px; width: 100%; max-width: 1080px; justify-content: center; }
+  .side { width: 350px; flex: 0 0 auto; }
+  .brand {
+    display: inline-flex; align-items: center; font-size: 13px; letter-spacing: 3px; color: var(--primary-deep);
+    background: rgba(47,169,140,0.1); border: 1px solid rgba(47,169,140,0.24); padding: 7px 14px; border-radius: 999px;
+  }
+  .side h1 { margin-top: 22px; font-size: 34px; line-height: 1.3; letter-spacing: 1px; }
+  .side h1 span { color: var(--primary); }
+  .side p.lead { margin-top: 14px; font-size: 14px; color: var(--ink-2); line-height: 1.9; }
+  .points { margin-top: 22px; list-style: none; display: grid; gap: 12px; }
+  .points li {
+    display: flex; gap: 12px; align-items: flex-start; background: rgba(255,255,255,0.78);
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    font-size: 13px; color: var(--ink-2); line-height: 1.6; box-shadow: 0 8px 20px rgba(31,61,54,0.04);
+  }
+  .points b { color: var(--ink); font-weight: 600; }
+  .dot {
+    width: 20px; height: 20px; border-radius: 7px; background: var(--primary-soft); color: var(--primary-deep);
+    font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 1px;
+  }
+  .hint { margin-top: 20px; font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+  .hint::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px rgba(47,169,140,0.16); }
+
+  .phone {
+    position: relative; width: 390px; height: 844px; flex: 0 0 auto; border-radius: 42px; background: var(--bg);
+    box-shadow: 0 40px 90px rgba(31,61,54,0.2), 0 0 0 10px #fff, 0 0 0 12px #e4ece8;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .statusbar { height: 46px; padding: 14px 26px 0; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+  .statusbar .right { display: flex; gap: 6px; opacity: 0.8; }
+  .navbar { height: 46px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 16px; font-weight: 600; }
+  .nav-back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+    border-radius: 50%; border: none; background: #fff; box-shadow: 0 4px 12px rgba(31,61,54,0.08);
+    color: var(--ink-2); font-size: 18px; cursor: pointer; display: none; align-items: center; justify-content: center;
+  }
+  .nav-back.show { display: flex; }
+  .screen { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 18px 24px; scrollbar-width: none; }
+  .screen::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+
+  .tabbar { display: flex; justify-content: space-around; padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,0.97); border-top: 1px solid var(--line); }
+  .tabbar.hidden { display: none; }
+  .tab { position: relative; flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #8c9c97; cursor: pointer; }
+  .tab .ic { width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #f1f6f3; }
+  .tab.on { color: var(--primary); }
+  .tab.on .ic { background: var(--primary-soft); color: var(--primary-deep); }
+  .tab .badge { position: absolute; transform: translate(14px, -8px); min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 9px; line-height: 15px; text-align: center; }
+
+  .hero {
+    position: relative; overflow: hidden; border-radius: 20px; padding: 20px 18px 16px; color: #fff;
+    background: linear-gradient(135deg, #3fbba0 0%, #2fa98c 52%, #248d75 100%);
+    box-shadow: 0 16px 34px rgba(35,130,108,0.24); margin-bottom: 12px;
+  }
+  .hero::after { content: ""; position: absolute; right: -30px; top: -50px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.12); }
+  .hero-top { display: flex; align-items: center; position: relative; z-index: 2; }
+  .hero-avatar { width: 48px; height: 48px; border-radius: 15px; background: rgba(255,255,255,0.92); color: var(--primary-deep); font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+  .hero-main { flex: 1; min-width: 0; }
+  .hero-hello { font-size: 11px; color: rgba(255,255,255,0.82); }
+  .hero-name { font-size: 19px; font-weight: 700; }
+  .hero-sub { font-size: 10.5px; color: rgba(255,255,255,0.8); margin-top: 3px; }
+  .hero-role { align-self: flex-start; padding: 3px 8px; border-radius: 7px; font-size: 10px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.34); }
+  .hero-stats { display: flex; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.22); position: relative; z-index: 2; }
+  .hero-stat { flex: 1; text-align: center; position: relative; cursor: pointer; }
+  .hero-stat + .hero-stat::before { content: ""; position: absolute; left: 0; top: 3px; width: 1px; height: 28px; background: rgba(255,255,255,0.2); }
+  .hero-stat b { display: block; font-size: 19px; font-weight: 700; font-family: "DIN Alternate", sans-serif; line-height: 1.25; }
+  .hero-stat b.money { font-size: 15px; }
+  .hero-stat span { font-size: 10px; color: rgba(255,255,255,0.78); }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 26px rgba(31,61,54,0.05); padding: 14px; margin-bottom: 12px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; }
+  .sec-title { font-size: 15px; font-weight: 600; position: relative; padding-left: 10px; }
+  .sec-title::before { content: ""; position: absolute; left: 0; top: 5px; width: 3px; height: 13px; border-radius: 3px; background: linear-gradient(180deg, #4fc4a5, #2fa98c); }
+  .sec-more { font-size: 11px; color: var(--ink-3); cursor: pointer; }
+
+  .mgr-card { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; }
+  .mgr-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; font-weight: 600; flex: 0 0 auto; }
+  .avatar.sm { width: 32px; height: 32px; font-size: 12.5px; }
+  .mgr-main { margin-left: 10px; }
+  .mgr-line { display: flex; align-items: center; gap: 7px; }
+  .mgr-name { font-size: 14px; font-weight: 600; }
+  .mgr-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+  .tag { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 5px; font-size: 9.5px; white-space: nowrap; }
+  .tag-green { color: var(--primary-deep); background: var(--primary-soft); }
+  .tag-warn { color: #a5711f; background: var(--warn-soft); }
+  .tag-danger { color: #b04a3d; background: var(--danger-soft); }
+  .tag-info { color: #3b6fd0; background: var(--info-soft); }
+  .tag-gray { color: var(--ink-2); background: #f2f6f4; }
+  .mgr-btn, .leader-btn { height: 30px; padding: 0 15px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--primary-deep); background: var(--primary-soft); border: 1px solid rgba(47,169,140,0.2); cursor: pointer; flex: 0 0 auto; }
+
+  .qa-grid { display: flex; flex-wrap: wrap; }
+  .qa-item { width: 25%; padding: 8px 0 4px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .qa-icon { position: relative; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .qa-label { font-size: 11px; color: var(--ink-2); }
+  .qa-badge-num { position: absolute; right: -5px; top: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 9.5px; line-height: 17px; text-align: center; border: 2px solid #fff; }
+
+  .todo-item { display: flex; align-items: center; padding: 11px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .todo-item:first-of-type { border-top: none; }
+  .todo-main { flex: 1; min-width: 0; margin: 0 8px; }
+  .todo-title { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .todo-meta { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-3); }
+  .todo-go { height: 27px; padding: 0 13px; border-radius: 14px; font-size: 11.5px; color: #fff; background: linear-gradient(135deg, #45c2a3, #2fa98c); display: flex; align-items: center; flex: 0 0 auto; }
+
+  .exp-row { display: flex; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .exp-row:first-of-type { border-top: none; }
+  .exp-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; flex: 0 0 auto; }
+  .exp-main { flex: 1; min-width: 0; margin: 0 9px; }
+  .exp-note { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .exp-meta { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); }
+  .exp-amount { font-size: 13px; font-weight: 600; font-family: "DIN Alternate", sans-serif; flex: 0 0 auto; }
+
+  .stat-strip { display: flex; border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 2px; background: #fafdfc; margin-bottom: 12px; }
+  .stat-cell { flex: 1; text-align: center; position: relative; }
+  .stat-cell + .stat-cell::before { content: ""; position: absolute; left: 0; top: 3px; width: 1px; height: 26px; background: var(--line-soft); }
+  .stat-cell b { display: block; font-size: 17px; font-weight: 700; font-family: "DIN Alternate", sans-serif; }
+  .stat-cell span { font-size: 9.5px; color: var(--ink-3); }
+  .stat-cell b.money { font-size: 13px; }
+  .stat-cell b.warn { color: var(--warn); }
+  .stat-cell b.primary { color: var(--primary); }
+
+  .chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px; }
+  .chip { flex: 0 0 auto; height: 29px; padding: 0 12px; border-radius: 15px; background: #fff; border: 1px solid var(--line); color: var(--ink-2); font-size: 11.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .chip.on { background: linear-gradient(135deg, #45c2a3, #2fa98c); border-color: transparent; color: #fff; }
+
+  .expense-head { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #fff, #f5fbf8); }
+  .expense-month { display: block; font-size: 11px; color: var(--ink-3); }
+  .expense-total { display: block; margin-top: 2px; font-size: 27px; font-weight: 700; font-family: "DIN Alternate", sans-serif; }
+  .expense-sub { display: block; margin-top: 3px; font-size: 10px; color: var(--ink-3); }
+  .expense-side { text-align: center; padding-left: 12px; border-left: 1px solid var(--line); }
+  .expense-side span { display: block; font-size: 9.5px; color: var(--ink-3); }
+  .expense-side b { display: block; margin: 3px 0; font-size: 13px; color: var(--primary-deep); }
+
+  .cat-row { padding: 7px 0; border-top: 1px solid var(--line-soft); }
+  .cat-row:first-of-type { border-top: none; }
+  .cat-top { display: flex; align-items: center; justify-content: space-between; }
+  .cat-name-wrap { display: flex; align-items: center; }
+  .cat-dot { width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; }
+  .cat-name { font-size: 12.5px; }
+  .cat-count { margin-left: 5px; font-size: 9.5px; color: var(--ink-3); }
+  .cat-amount { font-size: 12.5px; font-weight: 600; font-family: "DIN Alternate", sans-serif; }
+  .cat-track { height: 6px; border-radius: 3px; background: #f1f6f3; margin: 5px 0 3px; overflow: hidden; }
+  .cat-bar { height: 100%; border-radius: 3px; }
+  .cat-percent { font-size: 9.5px; color: var(--ink-3); }
+
+  .filter-summary { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 9px; font-size: 10.5px; color: var(--ink-3); }
+  .filter-summary b { font-size: 12px; color: var(--primary-deep); font-family: "DIN Alternate", sans-serif; }
+
+  .expense-row { display: flex; align-items: flex-start; padding: 11px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+  .expense-row:last-child { border-bottom: none; }
+  .expense-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; flex: 0 0 auto; }
+  .expense-main { flex: 1; min-width: 0; margin-left: 9px; }
+  .expense-line { display: flex; align-items: baseline; justify-content: space-between; }
+  .expense-note { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; }
+  .expense-amount { font-size: 13px; font-weight: 600; font-family: "DIN Alternate", sans-serif; flex: 0 0 auto; }
+  .expense-meta { display: flex; gap: 5px; margin-top: 3px; font-size: 10px; color: var(--ink-3); }
+  .expense-tags { display: flex; align-items: center; margin-top: 4px; }
+  .expense-no { margin-left: 8px; font-size: 9px; color: #a6b5b0; }
+
+  .pill { display: inline-flex; align-items: center; height: 19px; padding: 0 8px; border-radius: 10px; font-size: 10px; }
+  .pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin-right: 4px; opacity: 0.7; }
+  .pill-submitted { color: #3b6fd0; background: var(--info-soft); }
+  .pill-done { color: var(--ink-2); background: #f0f4f2; }
+  .pill-pending { color: #a5711f; background: var(--warn-soft); }
+
+  .sum-card { padding: 13px; cursor: pointer; }
+  .sum-head { display: flex; align-items: center; justify-content: space-between; }
+  .sum-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .sum-main { margin-left: 9px; min-width: 0; }
+  .sum-line { display: flex; align-items: center; gap: 6px; }
+  .sum-name { font-size: 13.5px; font-weight: 600; }
+  .sum-sub { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); }
+  .sum-text { display: block; margin-top: 8px; font-size: 11px; color: var(--ink-2); line-height: 1.7; }
+  .sum-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 10px; color: var(--ink-3); }
+  .mini-btn { height: 26px; padding: 0 13px; border-radius: 13px; font-size: 11px; display: flex; align-items: center; }
+  .mini-primary { color: #fff; background: linear-gradient(135deg, #45c2a3, #2fa98c); }
+  .mini-plain { color: var(--ink-3); background: #f4f8f6; border: 1px solid var(--line); }
+
+  .note { padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-deep); font-size: 10.5px; line-height: 1.7; margin-bottom: 11px; }
+  .note-warn { background: var(--warn-soft); color: #a5711f; }
+  .note-plain { background: #f5f8f7; color: var(--ink-2); }
+
+  .detail-title { display: block; margin-top: 9px; font-size: 17px; font-weight: 600; line-height: 1.5; }
+  .info-grid { display: flex; flex-wrap: wrap; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+  .info-cell { width: 50%; padding: 6px 0; }
+  .info-cell span { display: block; font-size: 10px; color: var(--ink-3); }
+  .info-cell b { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }
+  .list-item { display: flex; align-items: flex-start; padding: 5px 0; font-size: 11.5px; color: var(--ink-2); line-height: 1.7; }
+  .list-dot { width: 6px; height: 6px; border-radius: 50%; margin: 6px 7px 0 0; flex: 0 0 auto; }
+  .dot-done { background: var(--primary); }
+  .dot-warn { background: var(--warn); }
+  .dot-plan { background: var(--info); }
+
+  .form-label { font-size: 11.5px; color: var(--ink-2); margin-bottom: 7px; display: flex; justify-content: space-between; }
+  .field { padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .field:last-child { border-bottom: none; }
+  .field .ph { color: #b9c6c1; }
+  .field .arrow { width: 7px; height: 7px; border-top: 1.5px solid #c6d3ce; border-right: 1.5px solid #c6d3ce; transform: rotate(45deg); }
+  .option-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .option-chip { height: 30px; padding: 0 12px; border-radius: 15px; background: #f4f8f6; border: 1px solid var(--line); color: var(--ink-2); font-size: 11.5px; display: flex; align-items: center; }
+  .option-on { background: var(--primary-soft); border-color: rgba(47,169,140,0.45); color: var(--primary-deep); font-weight: 500; }
+  .rating { height: 34px; min-width: 66px; padding: 0 14px; border-radius: 17px; background: #f4f8f6; border: 1px solid var(--line); color: var(--ink-2); font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .rating.on { background: var(--primary-soft); border-color: rgba(47,169,140,0.45); color: var(--primary-deep); font-weight: 600; }
+
+  .btn-row { display: flex; gap: 9px; }
+  .btn { flex: 1; height: 40px; border-radius: 11px; border: none; font-size: 13.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .btn-primary { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; box-shadow: 0 8px 18px rgba(47,169,140,0.26); }
+  .btn-ghost { background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
+  .bottom-bar { padding: 9px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,0.97); border-top: 1px solid var(--line); }
+  .bottom-bar.hidden { display: none; }
+
+  .profile-card { background: linear-gradient(135deg, #fff, #f4fbf8); }
+  .profile-top { display: flex; align-items: center; }
+  .profile-main { flex: 1; margin-left: 12px; }
+  .profile-name { font-size: 18px; font-weight: 700; }
+  .profile-desc { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-2); }
+  .profile-intro { display: block; margin-top: 3px; font-size: 10px; color: var(--ink-3); }
+  .leader-card { padding: 13px 14px; }
+  .leader-top { display: flex; align-items: center; }
+  .leader-main { flex: 1; margin-left: 9px; }
+  .leader-name { font-size: 14px; font-weight: 600; }
+  .leader-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+  .leader-meta { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line-soft); font-size: 10px; color: var(--ink-3); }
+  .cell { display: flex; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+  .cell:last-child { border-bottom: none; }
+  .cell-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-right: 10px; flex: 0 0 auto; }
+  .cell-main { flex: 1; min-width: 0; }
+  .cell-title { display: block; font-size: 13px; }
+  .cell-desc { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); }
+  .cell-value { font-size: 10.5px; color: var(--ink-3); margin-right: 6px; }
+  .arrow { width: 7px; height: 7px; border-top: 1.5px solid #c6d3ce; border-right: 1.5px solid #c6d3ce; transform: rotate(45deg); }
+  .ic-blue { background: var(--info-soft); color: #3b6fd0; }
+  .ic-green { background: var(--primary-soft); color: #21866e; }
+  .ic-warn { background: var(--warn-soft); color: #a5711f; }
+  .ic-cyan { background: #e9f4fb; color: #2f7fa8; }
+  .ic-gray { background: #f2f6f4; color: var(--ink-2); }
+
+  .chat { display: flex; flex-direction: column; height: 100%; margin: -8px -18px -24px; }
+  .chat-peer { display: flex; align-items: center; padding: 9px 14px; background: rgba(255,255,255,0.92); border-bottom: 1px solid var(--line); }
+  .chat-peer-main { flex: 1; margin-left: 9px; }
+  .chat-peer-line { display: flex; align-items: center; gap: 6px; }
+  .chat-peer-name { font-size: 13.5px; font-weight: 600; }
+  .chat-peer-desc { display: block; font-size: 10px; color: var(--ink-3); }
+  .chat-peer-hint { font-size: 9.5px; color: var(--ink-3); background: #f2f6f4; padding: 3px 7px; border-radius: 8px; }
+  .chat-list { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px 4px; }
+  .chat-list::-webkit-scrollbar { display: none; }
+  .chat-day { text-align: center; margin: 5px 0 10px; font-size: 9.5px; color: #9fafaa; }
+  .msg-row { display: flex; align-items: flex-start; margin-bottom: 13px; }
+  .msg-row.mine { flex-direction: row-reverse; }
+  .msg-body { max-width: 72%; margin: 0 8px; display: flex; flex-direction: column; }
+  .msg-row.mine .msg-body { align-items: flex-end; }
+  .bubble { padding: 9px 11px; font-size: 12.5px; line-height: 1.6; word-break: break-word; }
+  .bubble-other { background: #fff; border-radius: 3px 12px 12px 12px; box-shadow: 0 4px 12px rgba(31,61,54,0.05); }
+  .bubble-mine { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; border-radius: 12px 3px 12px 12px; }
+  .msg-time { margin-top: 3px; font-size: 9px; color: #a6b5b0; }
+  .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+  .chat-input { flex: 1; height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: #f4f8f6; font-size: 12.5px; outline: none; }
+  .chat-send { width: 56px; height: 36px; border-radius: 18px; background: #eef3f1; color: #a9bab5; font-size: 12.5px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .chat-send.on { background: linear-gradient(135deg, #45c2a3, #2fa98c); color: #fff; }
+
+  .toast { position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 8px); background: rgba(31,46,42,0.86); color: #fff; font-size: 12px; padding: 9px 16px; border-radius: 10px; opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 40; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1000px) {
+    .stage { flex-direction: column; gap: 26px; }
+    .side { width: 100%; max-width: 390px; order: 2; }
+    .side h1 { font-size: 24px; }
+    body { padding: 24px 16px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <div class="brand">指尖双体</div>
+    <h1>财务主管<br /><span>操作端</span></h1>
+    <p class="lead">直属领导为部门经理，负责日常开销统计、周总结收取与部门沟通。记账后本月合计、分类占比与人均数据实时更新。</p>
+    <ul class="points">
+      <li><span class="dot">账</span><span><b>日常开销统计</b>：本月合计、近 7 天、分类占比与逐笔明细。</span></li>
+      <li><span class="dot">记</span><span><b>记一笔</b>：金额、分类、日期、经办人、支付方式与票据状态。</span></li>
+      <li><span class="dot">结</span><span><b>周总结收取</b>：待收取、已收取、未提交，未交可一键催交。</span></li>
+      <li><span class="dot">联</span><span><b>联系部门经理</b>：汇报开销情况，接收反馈。</span></li>
+    </ul>
+    <div class="hint">可点击交互：切换 tab、筛选分类、查看明细、收取周总结、发消息</div>
+  </aside>
+
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="right"><span>5G</span><span>100%</span></span></div>
+    <div class="navbar">
+      <button class="nav-back" id="back">‹</button>
+      <span id="navTitle">财务主管工作台</span>
+    </div>
+    <div class="screen" id="screen"></div>
+    <div class="bottom-bar hidden" id="bottomBar"></div>
+    <div class="tabbar" id="tabbar"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MANAGER = { name: "孙部门", role: "部门经理", dept: "部门管理部", color: "#E0A03C" };
+  var RATING_OPTIONS = ["优秀", "良好", "合格"];
+
+  var categories = [
+    { key: "meal", name: "餐饮", color: "#D99A3B", bg: "#FCF3E3" },
+    { key: "traffic", name: "交通", color: "#5B8DEF", bg: "#EDF3FE" },
+    { key: "office", name: "办公", color: "#2FA98C", bg: "#E7F5F0" },
+    { key: "travel", name: "差旅", color: "#8B7BE8", bg: "#F3EFFC" },
+    { key: "supply", name: "耗材", color: "#3FA9C9", bg: "#E9F4FB" },
+    { key: "activity", name: "活动", color: "#E27BA0", bg: "#FCEEF5" },
+    { key: "other", name: "其他", color: "#94A49F", bg: "#F2F6F4" }
+  ];
+
+  var expenses = [
+    { id: "e1", cat: "meal", amount: 268.5, note: "部门周会午餐", payer: "卫职员", date: "12-20", time: "12:14", method: "个人垫付", receipt: true, no: "BX20261220-1" },
+    { id: "e2", cat: "traffic", amount: 96, note: "打车前往客户现场", payer: "沈职员", date: "12-20", time: "15:07", method: "个人垫付", receipt: true, no: "BX20261220-2" },
+    { id: "e3", cat: "office", amount: 189, note: "打印纸与硒鼓补充", payer: "何职员", date: "12-19", time: "10:21", method: "对公转账", receipt: true, no: "BX20261219-3" },
+    { id: "e4", cat: "travel", amount: 1280, note: "出差住宿（重庆 - 成都）", payer: "秦职员", date: "12-18", time: "09:30", method: "对公转账", receipt: true, no: "BX20261218-4" },
+    { id: "e5", cat: "supply", amount: 76.8, note: "文件夹与标签纸", payer: "卫职员", date: "12-17", time: "16:05", method: "备用金", receipt: false, no: "BX20261217-5" },
+    { id: "e6", cat: "activity", amount: 520, note: "部门团建物料采购", payer: "沈职员", date: "12-16", time: "14:40", method: "对公转账", receipt: true, no: "BX20261216-6" },
+    { id: "e7", cat: "meal", amount: 168, note: "月末结账加班餐", payer: "何职员", date: "12-15", time: "19:26", method: "个人垫付", receipt: true, no: "BX20261215-7" },
+    { id: "e8", cat: "traffic", amount: 45, note: "公交卡充值", payer: "秦职员", date: "12-14", time: "08:11", method: "备用金", receipt: false, no: "BX20261214-8" },
+    { id: "e9", cat: "office", amount: 320, note: "办公软件月度订阅", payer: "卫职员", date: "12-13", time: "11:33", method: "对公转账", receipt: true, no: "BX20261213-9" },
+    { id: "e10", cat: "travel", amount: 860, note: "高铁票（往返）", payer: "沈职员", date: "12-12", time: "07:52", method: "对公转账", receipt: true, no: "BX20261212-10" },
+    { id: "e11", cat: "meal", amount: 240, note: "技术课茶歇", payer: "秦职员", date: "12-10", time: "15:18", method: "对公转账", receipt: true, no: "BX20261210-11" },
+    { id: "e12", cat: "activity", amount: 680, note: "年会节目排练场地", payer: "卫职员", date: "12-09", time: "18:02", method: "对公转账", receipt: true, no: "BX20261209-12" }
+  ];
+
+  var TOTAL = expenses.reduce(function (sum, e) { return sum + e.amount; }, 0);
+  var WEEK_EXPENSES = expenses.filter(function (e) { return e.date >= "12-15"; });
+  var WEEK_TOTAL = WEEK_EXPENSES.reduce(function (sum, e) { return sum + e.amount; }, 0);
+  categories.forEach(function (c) {
+    var rows = expenses.filter(function (e) { return e.cat === c.key; });
+    c.total = rows.reduce(function (sum, e) { return sum + e.amount; }, 0);
+    c.count = rows.length;
+    c.percent = Math.round((c.total / TOTAL) * 100);
+  });
+  categories = categories.filter(function (c) { return c.count > 0; }).sort(function (a, b) { return b.total - a.total; });
+  var MAX_CAT = categories[0];
+
+  var summaries = [
+    {
+      id: "s1", name: "卫职员", color: "#E0A03C", week: "第 12 周", period: "12-15 ~ 12-21", status: "waiting",
+      submitted: "12-21 11:20", data: "本周审核报销 23 单，金额 4,286.30 元；退单 2 单，均为票据抬头有误。",
+      done: ["完成日常报销审核 23 单，全部当日归档", "完成 12 月费用台账初稿，待复核", "配合技术部核销技术课茶歇费用"],
+      issues: ["两笔差旅票据缺少行程单，已通知补交", "备用金余额偏低，需在下周一前补充"],
+      plan: ["完成 12 月费用台账复核", "整理第四季度费用分析表", "跟进备用金补充申请"],
+      rating: "", comment: ""
+    },
+    {
+      id: "s2", name: "沈职员", color: "#45B39D", week: "第 12 周", period: "12-15 ~ 12-21", status: "waiting",
+      submitted: "12-20 16:40", data: "本周归集凭证 8 册共 96 张，团建费用 520 元已入账，付款台账更新 12 条。",
+      done: ["完成费用凭证整理与装订 8 册", "完成部门团建费用归集", "更新供应商付款台账"],
+      issues: ["部分团建物料发票未附清单", "供应商台账与合同编号存在 2 处不一致"],
+      plan: ["补齐物料发票清单", "核对合同编号并修正台账", "配合月末结账"],
+      rating: "", comment: ""
+    },
+    {
+      id: "s3", name: "何职员", color: "#3FA9C9", week: "第 12 周", period: "12-15 ~ 12-21", status: "waiting",
+      submitted: "12-19 17:05", data: "本周收付 15 笔，金额 12,480.00 元；票据盘点无差异，税盘抄报已完成。",
+      done: ["完成本周资金收付 15 笔", "完成票据盘点，账实一致", "配合完成税盘抄报"],
+      issues: ["备用金报销单据有 1 张缺经办人签字", "银行回单尚未全部打印"],
+      plan: ["补齐签字并归档", "打印本周银行回单", "准备下周资金计划"],
+      rating: "", comment: ""
+    },
+    {
+      id: "s4", name: "秦职员", color: "#8B7BE8", week: "第 12 周", period: "12-15 ~ 12-21", status: "missing",
+      submitted: "", data: "", done: [], issues: [], plan: [], rating: "", comment: ""
+    },
+    {
+      id: "s5", name: "卫职员", color: "#E0A03C", week: "第 11 周", period: "12-08 ~ 12-14", status: "received",
+      submitted: "12-14 18:20", data: "审核 19 单共 3,860.00 元，差旅专项核对无差异。",
+      done: ["完成第 11 周报销审核 19 单", "完成差旅费用专项核对", "更新费用科目对照表"],
+      issues: ["差旅标准执行需再宣贯一次"],
+      plan: ["组织差旅标准宣贯", "完成周报数据模板优化"],
+      rating: "优秀", comment: "数据完整，问题分析到位，报销台账继续保持。"
+    }
+  ];
+
+  var state = {
+    view: "home", catFilter: "all", summaryFilter: "all",
+    summaryId: "", expenseId: "", rating: "良好", comment: "",
+    messages: [
+      { from: "peer", text: "赵财务，本周的日常开销统计出来了吗？", time: "14:06" },
+      { from: "me", text: "孙经理，本周开销约 2,598 元，主要是差旅住宿和大交通。", time: "14:20" },
+      { from: "peer", text: "差旅这块占比有点高，下周给我一份分类明细。", time: "14:36" },
+      { from: "me", text: "好的，我把差旅和餐饮拆开做一版，周一发您。", time: "14:44" },
+      { from: "peer", text: "另外本周周总结收了几份？没交的记得催一下。", time: "16:51" }
+    ],
+    draft: "", typing: false
+  };
+
+  var screen = document.getElementById("screen");
+  var navTitle = document.getElementById("navTitle");
+  var backBtn = document.getElementById("back");
+  var tabbar = document.getElementById("tabbar");
+  var bottomBar = document.getElementById("bottomBar");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function money(n) { return "¥" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function catOf(key) {
+    for (var i = 0; i < categories.length; i++) if (categories[i].key === key) return categories[i];
+    return categories[6];
+  }
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
+
+  var TITLES = {
+    home: "财务主管工作台", expense: "日常开销统计", summaries: "周总结收取", mine: "我的",
+    expenseDetail: "开销详情", expenseNew: "记一笔开销", summaryDetail: "周总结详情", chat: "联系 孙部门"
+  };
+  var TAB_VIEWS = ["home", "expense", "summaries", "mine"];
+
+  function renderTabs() {
+    var waiting = summaries.filter(function (s) { return s.status === "waiting"; }).length;
+    var items = [
+      { key: "home", label: "工作台", icon: "工" },
+      { key: "expense", label: "开销", icon: "账" },
+      { key: "summaries", label: "周总结", icon: "结", badge: waiting },
+      { key: "mine", label: "我的", icon: "我" }
+    ];
+    tabbar.innerHTML = items.map(function (item) {
+      return '<button class="tab ' + (state.view === item.key ? "on" : "") + '" data-tab="' + item.key + '">' +
+        '<span class="ic">' + item.icon + "</span>" +
+        (item.badge ? '<span class="badge">' + item.badge + "</span>" : "") +
+        "<span>" + item.label + "</span></button>";
+    }).join("");
+    tabbar.classList.toggle("hidden", TAB_VIEWS.indexOf(state.view) === -1);
+  }
+
+  function viewHome() {
+    var waiting = summaries.filter(function (s) { return s.status === "waiting"; });
+    var recent = expenses.slice(0, 3);
+    var quick = [
+      { key: "expenseNew", label: "记一笔", icon: "记", bg: "#E7F5F0", color: "#21866E" },
+      { key: "expense", label: "开销统计", icon: "账", bg: "#EDF3FE", color: "#3B6FD0" },
+      { key: "summaries", label: "周总结", icon: "结", bg: "#FCF3E3", color: "#A5711F" },
+      { key: "chat", label: "联系经理", icon: "联", bg: "#FCEEEB", color: "#B04A3D" }
+    ];
+    var html = '<div class="hero">' +
+      '<div class="hero-top">' +
+        '<div class="hero-avatar">赵</div>' +
+        '<div class="hero-main"><div class="hero-hello">下午好 · 财务条线</div>' +
+        '<div class="hero-name">赵财务</div>' +
+        '<div class="hero-sub">财务部 · 财务主管 · 工号 E004</div></div>' +
+        '<div class="hero-role">财务主管</div>' +
+      "</div>" +
+      '<div class="hero-stats">' +
+        '<div class="hero-stat" data-go="expense"><b class="money">' + money(TOTAL) + '</b><span>本月开销</span></div>' +
+        '<div class="hero-stat" data-go="expense"><b class="money">' + money(WEEK_TOTAL) + '</b><span>近 7 天</span></div>' +
+        '<div class="hero-stat" data-go="summaries"><b>' + waiting.length + '</b><span>待收周总结</span></div>' +
+        '<div class="hero-stat" data-go="summaries"><b>1</b><span>未提交</span></div>' +
+      "</div></div>";
+
+    html += '<div class="card mgr-card"><div class="mgr-left">' +
+      '<div class="avatar" style="background:' + MANAGER.color + '">孙</div>' +
+      '<div class="mgr-main"><div class="mgr-line"><span class="mgr-name">孙部门</span><span class="tag tag-green">直属领导</span></div>' +
+      '<span class="mgr-desc">部门经理 · 部门管理部</span></div></div>' +
+      '<div class="mgr-btn" data-go="chat">联系</div></div>';
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">常用操作</span><span class="sec-more">开销与周总结</span></div>' +
+      '<div class="qa-grid">' + quick.map(function (q) {
+        return '<div class="qa-item" data-quick="' + q.key + '">' +
+          '<span class="qa-icon" style="background:' + q.bg + ";color:" + q.color + '">' + q.icon +
+          (q.key === "summaries" ? '<span class="qa-badge-num">' + waiting.length + "</span>" : "") +
+          '</span><span class="qa-label">' + q.label + "</span></div>";
+      }).join("") + "</div></div>";
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">待收取周总结</span>' +
+      '<span class="sec-more" data-go="summaries">共 ' + waiting.length + " 份</span></div>" +
+      waiting.map(function (s) {
+        return '<div class="todo-item" data-summary="' + s.id + '">' +
+          '<span class="avatar sm" style="background:' + s.color + '">' + s.name.charAt(0) + "</span>" +
+          '<div class="todo-main"><span class="todo-title">' + s.name + " · " + s.week + "</span>" +
+          '<span class="todo-meta">提交于 ' + s.submitted + " · " + s.period + "</span></div>" +
+          '<span class="todo-go">收取</span></div>';
+      }).join("") + "</div>";
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">未提交提醒</span>' +
+      '<span class="sec-more" data-go="summaries">去催交</span></div>' +
+      '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.7">本周还有 1 位职员未提交周总结，可在周总结页一键催交。</div></div>';
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">最近开销</span>' +
+      '<span class="sec-more" data-go="expense">查看统计</span></div>' +
+      recent.map(function (e) {
+        var c = catOf(e.cat);
+        return '<div class="exp-row" data-expense="' + e.id + '">' +
+          '<span class="exp-icon" style="background:' + c.bg + ";color:" + c.color + '">' + c.name + "</span>" +
+          '<div class="exp-main"><span class="exp-note">' + e.note + "</span>" +
+          '<span class="exp-meta">' + e.date + " " + e.time + " · " + e.payer + " · " + e.method + "</span></div>" +
+          '<span class="exp-amount">' + money(e.amount) + "</span></div>";
+      }).join("") + "</div>";
+
+    html += '<div style="text-align:center;font-size:10px;color:#a6b5b0;margin-top:4px">本月共 ' + expenses.length + ' 笔开销 · 近 7 天 ' + WEEK_EXPENSES.length + ' 笔</div>';
+    return html;
+  }
+
+  function viewExpense() {
+    var maxTotal = categories[0].total;
+    var list = expenses.filter(function (e) { return state.catFilter === "all" || e.cat === state.catFilter; });
+    var sum = list.reduce(function (s, e) { return s + e.amount; }, 0);
+
+    var html = '<div class="card expense-head">' +
+      '<div><span class="expense-month">2026 年 12 月</span>' +
+      '<span class="expense-total">' + money(TOTAL) + '</span>' +
+      '<span class="expense-sub">共 ' + expenses.length + ' 笔开销 · ' + categories.length + ' 个分类</span></div>' +
+      '<div class="expense-side"><span>本月占比最高</span><b>' + MAX_CAT.name + '</b><span>' + money(MAX_CAT.total) + '</span></div></div>';
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">分类构成</span><span class="sec-more">本月合计 ¥6,692.30</span></div>' +
+      categories.map(function (c) {
+        var w = Math.max(6, Math.round((c.total / maxTotal) * 100));
+        return '<div class="cat-row"><div class="cat-top"><div class="cat-name-wrap">' +
+          '<span class="cat-dot" style="background:' + c.color + '"></span>' +
+          '<span class="cat-name">' + c.name + '</span><span class="cat-count">' + c.count + " 笔</span></div>" +
+          '<span class="cat-amount">' + money(c.total) + "</span></div>" +
+          '<div class="cat-track"><div class="cat-bar" style="width:' + w + "%;background:" + c.color + '"></div></div>' +
+          '<span class="cat-percent">占本月 ' + c.percent + '%</span></div>';
+      }).join("") + "</div>";
+
+    html += '<div class="chips"><span class="chip ' + (state.catFilter === "all" ? "on" : "") + '" data-cat="all">全部</span>' +
+      categories.map(function (c) {
+        return '<span class="chip ' + (state.catFilter === c.key ? "on" : "") + '" data-cat="' + c.key + '">' + c.name + "</span>";
+      }).join("") + "</div>";
+
+    html += '<div class="filter-summary"><span>共 ' + list.length + " 笔</span><b>合计 " + money(sum) + "</b></div>";
+
+    if (!list.length) {
+      html += '<div class="card" style="text-align:center;padding:30px 16px;color:var(--ink-3);font-size:12px">该分类下暂无开销记录</div>';
+    } else {
+      html += '<div class="card" style="padding:0;overflow:hidden">' + list.map(function (e) {
+        var c = catOf(e.cat);
+        return '<div class="expense-row" data-expense="' + e.id + '">' +
+          '<span class="expense-icon" style="background:' + c.bg + ";color:" + c.color + '">' + c.name + "</span>" +
+          '<div class="expense-main"><div class="expense-line"><span class="expense-note">' + e.note + "</span>" +
+          '<span class="expense-amount">' + money(e.amount) + "</span></div>" +
+          '<div class="expense-meta"><span>' + e.date + " " + e.time + "</span><span>·</span><span>" + e.payer + "</span><span>·</span><span>" + e.method + "</span></div>" +
+          '<div class="expense-tags"><span class="tag ' + (e.receipt ? "tag-green" : "tag-danger") + '">' + (e.receipt ? "票据齐全" : "缺票据") + "</span>" +
+          '<span class="expense-no">' + e.no + "</span></div></div></div>";
+      }).join("") + "</div>";
+    }
+
+    html += '<div class="note">统计口径：按自然月汇总全部开销记录，分类占比以本月合计为基数；缺票据的记录会在列表中标注。</div>';
+    return html;
+  }
+
+  function viewExpenseDetail() {
+    var e = expenses.filter(function (x) { return x.id === state.expenseId; })[0] || expenses[0];
+    var c = catOf(e.cat);
+    var catExp = expenses.filter(function (x) { return x.cat === e.cat; });
+    var catTotal = c.total;
+    return '<div class="card" style="background:linear-gradient(135deg,#fff,#f5fbf8)">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between">' +
+      '<span class="expense-icon" style="width:36px;height:36px;background:' + c.bg + ";color:" + c.color + '">' + c.name + "</span>" +
+      '<span class="tag ' + (e.receipt ? "tag-green" : "tag-danger") + '">' + (e.receipt ? "票据齐全" : "缺票据") + "</span></div>" +
+      '<div style="margin-top:11px;font-size:31px;font-weight:700;font-family:DIN Alternate,sans-serif">' + money(e.amount) + "</div>" +
+      '<div style="margin-top:6px;font-size:14.5px">' + e.note + "</div>" +
+      '<div style="margin-top:4px;font-size:10px;color:var(--ink-3)">' + e.no + "</div></div>" +
+
+      '<div class="card"><div class="sec-head"><span class="sec-title">记录信息</span><span class="sec-more">' + e.date + " " + e.time + "</span></div>" +
+      '<div class="info-grid">' +
+        '<div class="info-cell"><span>开销分类</span><b>' + c.name + "</b></div>" +
+        '<div class="info-cell"><span>经办人</span><b>' + e.payer + "</b></div>" +
+        '<div class="info-cell"><span>支付方式</span><b>' + e.method + "</b></div>" +
+        '<div class="info-cell"><span>票据</span><b>' + (e.receipt ? "票据齐全" : "缺票据") + "</b></div>" +
+        '<div class="info-cell"><span>记账日期</span><b>2026-' + e.date + "</b></div>" +
+        '<div class="info-cell"><span>单据编号</span><b>' + e.no + "</b></div>" +
+      "</div></div>" +
+
+      '<div class="card"><div class="sec-head"><span class="sec-title">分类本月合计</span><span class="sec-more">' + catExp.length + " 笔</span></div>" +
+      '<div style="display:flex;align-items:baseline;justify-content:space-between;padding:3px 0 8px">' +
+      '<span style="font-size:13px;color:var(--ink-2)">' + c.name + "</span>" +
+      '<span style="font-size:17px;font-weight:700;color:var(--primary-deep);font-family:DIN Alternate,sans-serif">' + money(catTotal) + "</span></div>" +
+      '<div class="note note-plain" style="margin:0">该分类本月累计金额包含当前记录，统计随记账实时更新。</div></div>' +
+
+      '<div class="card"><div class="sec-head"><span class="sec-title">记账说明</span></div>' +
+      '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.8">' + e.note + "</div>" +
+      '<div style="display:flex;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft)">' +
+      '<span class="expense-icon" style="background:' + (e.receipt ? "var(--primary-soft)" : "var(--danger-soft)") + ";color:" + (e.receipt ? "var(--primary-deep)" : "#b04a3d") + '">' + (e.receipt ? "票" : "缺") + "</span>" +
+      '<span style="margin-left:9px;font-size:12px">' + (e.receipt ? "票据已归档 · " + e.method : "票据待补 · 请提醒经办人补齐后归档") + "</span></div></div>";
+  }
+
+  function viewExpenseNew() {
+    return '<div class="note">开销记录用于日常费用统计，保存后立即计入本月合计与分类占比。</div>' +
+      '<div class="card">' +
+      '<div class="form-label"><span>金额 *</span><span style="color:var(--ink-3)">单位：元</span></div>' +
+      '<div style="display:flex;align-items:center;border-bottom:1px solid var(--line-soft);padding-bottom:8px">' +
+      '<span style="font-size:20px;font-weight:600;color:var(--ink-2);margin-right:6px">¥</span>' +
+      '<span style="font-size:24px;font-weight:700;font-family:DIN Alternate,sans-serif;color:#b9c6c1">0.00</span></div>' +
+      '<div class="form-label" style="margin-top:14px">开销分类 *</div>' +
+      '<div class="option-row">' + categories.map(function (c, i) {
+        return '<span class="option-chip ' + (i === 0 ? "option-on" : "") + '">' + c.name + "</span>";
+      }).join("") + "</div>" +
+      '<div class="field" style="margin-top:8px"><span>记账日期</span><span>2026-12-21 <span class="arrow" style="display:inline-block;margin-left:6px"></span></span></div>' +
+      '<div class="field"><span>经办人</span><span>卫职员 · 财务部 <span class="arrow" style="display:inline-block;margin-left:6px"></span></span></div>' +
+      '<div class="form-label" style="margin-top:12px">支付方式</div>' +
+      '<div class="option-row"><span class="option-chip option-on">个人垫付</span><span class="option-chip">对公转账</span><span class="option-chip">备用金</span></div>' +
+      '<div class="form-label" style="margin-top:14px">开销说明 *</div>' +
+      '<div class="field"><span class="ph">如：部门周会午餐</span></div>' +
+      '<div class="field"><span>票据齐全</span><span style="color:var(--primary-deep)">已开启</span></div></div>' +
+      '<div class="note note-plain">金额最多保留两位小数；保存后不可修改，填错可重新记一笔。</div>';
+  }
+
+  function viewSummaries() {
+    var counts = { waiting: 0, received: 0, missing: 0 };
+    summaries.forEach(function (s) { counts[s.status]++; });
+    var list = summaries.filter(function (s) { return state.summaryFilter === "all" || s.status === state.summaryFilter; });
+
+    var html = '<div class="card" style="background:linear-gradient(135deg,#fff,#f5fbf8);display:flex;align-items:center;justify-content:space-between">' +
+      '<div><div style="font-size:15px;font-weight:600">周总结收取</div>' +
+      '<div style="margin-top:3px;font-size:10.5px;color:var(--ink-3)">财务部 4 位职员 · 待收取 ' + counts.waiting + " 份</div></div>" +
+      '<div style="text-align:center;padding-left:12px;border-left:1px solid var(--line)">' +
+      '<div style="font-size:21px;font-weight:700;color:var(--warn);font-family:DIN Alternate,sans-serif">' + counts.waiting + "</div>" +
+      '<div style="font-size:10px;color:var(--ink-3)">待收取</div></div></div>';
+
+    html += '<div class="stat-strip">' +
+      '<div class="stat-cell"><b class="warn">' + counts.waiting + '</b><span>待收取</span></div>' +
+      '<div class="stat-cell"><b class="primary">' + counts.received + '</b><span>已收取</span></div>' +
+      '<div class="stat-cell"><b>' + counts.missing + '</b><span>未提交</span></div></div>';
+
+    var filters = [
+      { key: "all", label: "全部", count: summaries.length },
+      { key: "waiting", label: "待收取", count: counts.waiting },
+      { key: "received", label: "已收取", count: counts.received },
+      { key: "missing", label: "未提交", count: counts.missing }
+    ];
+    html += '<div class="chips">' + filters.map(function (f) {
+      return '<span class="chip ' + (state.summaryFilter === f.key ? "on" : "") + '" data-sfilter="' + f.key + '">' +
+        f.label + "<span style='font-size:9.5px;opacity:.85'>" + f.count + "</span></span>";
+    }).join("") + "</div>";
+
+    if (!list.length) {
+      html += '<div class="card" style="text-align:center;padding:30px 16px;color:var(--ink-3);font-size:12px">该状态下暂无周总结</div>';
+    } else {
+      html += list.map(function (s) {
+        var pill = s.status === "waiting" ? "pill-submitted" : (s.status === "received" ? "pill-done" : "pill-pending");
+        var statusText = s.status === "waiting" ? "待收取" : (s.status === "received" ? "已收取" : "未提交");
+        var action = s.status === "waiting" ? "去收取" : (s.status === "received" ? s.rating : "催交");
+        var actionCls = s.status === "waiting" ? "mini-primary" : "mini-plain";
+        return '<div class="card sum-card" data-summary="' + s.id + '">' +
+          '<div class="sum-head"><div class="sum-left">' +
+            '<span class="avatar sm" style="background:' + s.color + '">' + s.name.charAt(0) + "</span>" +
+            '<div class="sum-main"><div class="sum-line"><span class="sum-name">' + s.name + "</span>" +
+            '<span class="tag tag-gray">' + s.week + "</span></div>" +
+            '<span class="sum-sub">' + s.period + (s.status === "missing" ? " · 尚未提交" : " · 提交于 " + s.submitted) + "</span></div></div>" +
+            '<span class="pill ' + pill + '">' + statusText + "</span></div>" +
+          '<span class="sum-text">' + (s.data || "该职员本周还未提交周总结，可点击催交。") + "</span>" +
+          '<div class="sum-foot"><span>完成 ' + s.done.length + " 项 · 问题 " + s.issues.length + " 条</span>" +
+          '<span class="mini-btn ' + actionCls + '">' + action + "</span></div></div>";
+      }).join("");
+    }
+
+    html += '<div class="note">收取规则：职员提交后由财务主管确认收取并给出质量评级；未提交的职员可一键催交。</div>';
+    return html;
+  }
+
+  function viewSummaryDetail() {
+    var s = summaries.filter(function (x) { return x.id === state.summaryId; })[0] || summaries[0];
+    var pill = s.status === "waiting" ? "pill-submitted" : (s.status === "received" ? "pill-done" : "pill-pending");
+    var statusText = s.status === "waiting" ? "待收取" : (s.status === "received" ? "已收取" : "未提交");
+
+    var html = '<div class="card" style="background:linear-gradient(135deg,#fff,#f5fbf8)">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between">' +
+        '<div style="display:flex;align-items:center">' +
+          '<span class="avatar" style="background:' + s.color + '">' + s.name.charAt(0) + "</span>" +
+          '<div style="margin-left:9px"><div class="sum-line"><span style="font-size:16px;font-weight:600">' + s.name + "</span>" +
+          '<span class="tag tag-gray">' + s.week + "</span></div>" +
+          '<span style="display:block;margin-top:2px;font-size:10.5px;color:var(--ink-3)">财务部 · ' + s.period + "</span></div></div>" +
+        '<span class="pill ' + pill + '">' + statusText + "</span></div>" +
+      '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line-soft);font-size:10px;color:var(--ink-3)">' +
+      (s.status === "missing" ? "尚未提交，可返回列表催交" : "提交时间 " + s.submitted) + "</div></div>";
+
+    if (s.status === "missing") {
+      html += '<div class="card" style="text-align:center;padding:34px 16px;color:var(--ink-3);font-size:12px;line-height:1.8">该职员本周还没有提交周总结<br/>可返回列表点击催交</div>';
+      return html;
+    }
+
+    html += '<div class="card"><div class="sec-head"><span class="sec-title">本周小结</span></div>' +
+      '<div style="font-size:11.5px;color:var(--ink-2);line-height:1.8">' + s.data + "</div></div>";
+
+    [["本周完成", s.done, "dot-done"], ["存在问题", s.issues, "dot-warn"], ["下周计划", s.plan, "dot-plan"]].forEach(function (group) {
+      html += '<div class="card"><div class="sec-head"><span class="sec-title">' + group[0] + "</span>" +
+        '<span class="sec-more">' + group[1].length + " 项</span></div>" +
+        (group[1].length ? group[1].map(function (t) {
+          return '<div class="list-item"><span class="list-dot ' + group[2] + '"></span><span>' + t + "</span></div>";
+        }).join("") : '<div style="font-size:11px;color:var(--ink-3);padding:3px 0">未填写</div>') + "</div>";
+    });
+
+    if (s.status === "waiting") {
+      html += '<div class="card"><div class="sec-head"><span class="sec-title">收取确认</span><span class="sec-more">质量评级</span></div>' +
+        '<div class="option-row">' + RATING_OPTIONS.map(function (r) {
+          return '<span class="rating ' + (state.rating === r ? "on" : "") + '" data-rating="' + r + '">' + r + "</span>";
+        }).join("") + "</div></div>" +
+        '<div class="card"><div class="form-label"><span>评语 *</span><span style="color:var(--ink-3)">' + state.comment.length + '/120</span></div>' +
+        '<div class="field" style="border:none;padding:4px 0"><span class="' + (state.comment ? "" : "ph") + '">' +
+        (state.comment || "说明数据质量与改进建议，评语会同步到职员端") + "</span></div></div>" +
+        '<div class="note note-warn">收取后该份周总结状态变为已收取，评级与评语不可修改。</div>';
+    } else {
+      html += '<div class="card" style="text-align:center;padding:26px 18px">' +
+        '<div style="font-size:30px;font-weight:700;color:var(--primary);font-family:DIN Alternate,sans-serif">' + s.rating + "</div>" +
+        '<div style="margin-top:4px;font-size:10px;color:var(--ink-3)">已收取</div>' +
+        '<div style="margin-top:10px;padding:10px 12px;border-radius:9px;background:#f5f9f7;font-size:11.5px;color:var(--ink-2);line-height:1.7;text-align:left">' + s.comment + "</div></div>";
+    }
+    return html;
+  }
+
+  function viewMine() {
+    var waitingCount = summaries.filter(function (s) { return s.status === "waiting"; }).length;
+    var receivedCount = summaries.filter(function (s) { return s.status === "received"; }).length;
+    var html = '<div class="card profile-card"><div class="profile-top">' +
+      '<span class="avatar" style="width:52px;height:52px;font-size:20px;background:#2FA98C">赵</span>' +
+      '<div class="profile-main"><div class="mgr-line"><span class="profile-name">赵财务</span><span class="tag tag-green">财务主管</span></div>' +
+      '<span class="profile-desc">财务部 · 工号 E004</span>' +
+      '<span class="profile-intro">财务条线负责人，负责日常开销与周总结管理</span></div></div>' +
+      '<div class="stat-strip" style="margin-top:13px;margin-bottom:0">' +
+        '<div class="stat-cell"><b class="money">' + money(TOTAL) + '</b><span>本月开销</span></div>' +
+        '<div class="stat-cell"><b>' + waitingCount + '</b><span>待收周总结</span></div>' +
+        '<div class="stat-cell"><b>' + receivedCount + '</b><span>已收周总结</span></div>' +
+        '<div class="stat-cell"><b>4</b><span>部门职员</span></div></div></div>';
+
+    html += '<div class="card leader-card"><div class="leader-top">' +
+      '<span class="avatar sm" style="background:' + MANAGER.color + '">孙</span>' +
+      '<div class="leader-main"><div class="mgr-line"><span class="leader-name">孙部门</span><span class="tag tag-green">直属领导</span></div>' +
+      '<span class="leader-desc">部门经理 · 部门管理部</span></div>' +
+      '<span class="leader-btn" data-go="chat">联系</span></div>' +
+      '<div class="leader-meta">手机 138****0006 · 邮箱 sun@zhijian.com</div></div>';
+
+    var cells = [
+      { go: "chat", icon: "联", cls: "ic-blue", title: "联系部门经理", desc: "汇报开销 · 请示事项" },
+      { go: "expense", icon: "账", cls: "ic-green", title: "日常开销统计", desc: "本月合计 · 分类占比 · 明细", value: expenses.length + " 笔" },
+      { go: "summaries", icon: "结", cls: "ic-warn", title: "周总结收取", desc: "待收取 · 已收取 · 催交", value: "待收 " + waitingCount },
+      { go: "expenseNew", icon: "记", cls: "ic-cyan", title: "记一笔开销", desc: "金额 · 分类 · 经办人" }
+    ];
+    html += '<div class="card" style="padding:0;overflow:hidden">' + cells.map(function (c) {
+      return '<div class="cell" data-go="' + c.go + '"><span class="cell-icon ' + c.cls + '">' + c.icon + "</span>" +
+        '<div class="cell-main"><span class="cell-title">' + c.title + "</span>" +
+        '<span class="cell-desc">' + c.desc + "</span></div>" +
+        (c.value ? '<span class="cell-value">' + c.value + "</span>" : "") + '<span class="arrow"></span></div>';
+    }).join("") + "</div>";
+
+    html += '<div class="card" style="padding:0;overflow:hidden">' +
+      '<div class="cell" data-toast="演示：版本 1.0.0 · 数据保存在本机"><span class="cell-icon ic-gray">关</span>' +
+      '<div class="cell-main"><span class="cell-title">关于本端</span><span class="cell-desc">版本 1.0.0 · 演示环境</span></div><span class="arrow"></span></div>' +
+      '<div class="cell" data-toast="演示：可切换提醒开关与重置数据"><span class="cell-icon ic-gray">设</span>' +
+      '<div class="cell-main"><span class="cell-title">设置</span><span class="cell-desc">提醒开关 · 数据重置</span></div><span class="arrow"></span></div></div>';
+
+    html += '<div style="margin-top:12px"><button class="btn" style="width:100%;background:var(--danger-soft);color:#b04a3d;border:1px solid rgba(217,106,92,0.22)" data-toast="演示：退出后回到登录页">退出登录</button></div>';
+    return html;
+  }
+
+  function viewChat() {
+    return '<div class="chat"><div class="chat-peer">' +
+      '<span class="avatar sm" style="background:' + MANAGER.color + '">孙</span>' +
+      '<div class="chat-peer-main"><div class="chat-peer-line"><span class="chat-peer-name">孙部门</span>' +
+      '<span class="tag tag-green">直属领导</span></div>' +
+      '<span class="chat-peer-desc">部门经理 · 部门管理部</span></div>' +
+      '<span class="chat-peer-hint">工作汇报</span></div>' +
+      '<div class="chat-list" id="chatList"><div class="chat-day">今天</div>' +
+      state.messages.map(function (m) {
+        return '<div class="msg-row ' + (m.from === "me" ? "mine" : "") + '">' +
+          '<span class="avatar sm" style="background:' + (m.from === "me" ? "#2FA98C" : MANAGER.color) + '">' +
+          (m.from === "me" ? "赵" : "孙") + "</span>" +
+          '<div class="msg-body"><div class="bubble ' + (m.from === "me" ? "bubble-mine" : "bubble-other") + '">' + esc(m.text) + "</div>" +
+          '<span class="msg-time">' + m.time + "</span></div></div>";
+      }).join("") +
+      (state.typing ? '<div class="msg-row"><span class="avatar sm" style="background:' + MANAGER.color + '">孙</span>' +
+        '<div class="msg-body"><div class="bubble bubble-other">正在输入…</div></div></div>' : "") +
+      '</div><div class="chat-input-bar">' +
+      '<input class="chat-input" id="chatInput" placeholder="给 孙部门 发消息" value="' + esc(state.draft) + '" />' +
+      '<span class="chat-send ' + (state.draft.trim() ? "on" : "") + '" id="chatSend">发送</span></div></div>';
+  }
+
+  function currentBottom() {
+    if (state.view === "expense") {
+      return '<button class="btn btn-primary" style="width:100%" data-go="expenseNew">记一笔开销</button>';
+    }
+    if (state.view === "expenseNew") {
+      return '<div class="btn-row"><button class="btn btn-ghost" data-toast="演示：已取消">取消</button>' +
+        '<button class="btn btn-primary" data-save-expense>保存记录</button></div>';
+    }
+    if (state.view === "summaryDetail") {
+      var s = summaries.filter(function (x) { return x.id === state.summaryId; })[0];
+      if (s && s.status === "waiting") {
+        return '<button class="btn btn-primary" style="width:100%" data-receive>确认收取本周总结</button>';
+      }
+    }
+    return "";
+  }
+
+  function render() {
+    navTitle.textContent = TITLES[state.view] || "财务主管工作台";
+    backBtn.classList.toggle("show", TAB_VIEWS.indexOf(state.view) === -1);
+
+    if (state.view === "home") screen.innerHTML = viewHome();
+    else if (state.view === "expense") screen.innerHTML = viewExpense();
+    else if (state.view === "expenseDetail") screen.innerHTML = viewExpenseDetail();
+    else if (state.view === "expenseNew") screen.innerHTML = viewExpenseNew();
+    else if (state.view === "summaries") screen.innerHTML = viewSummaries();
+    else if (state.view === "summaryDetail") screen.innerHTML = viewSummaryDetail();
+    else if (state.view === "mine") screen.innerHTML = viewMine();
+    else if (state.view === "chat") screen.innerHTML = viewChat();
+
+    var bar = currentBottom();
+    bottomBar.innerHTML = bar;
+    bottomBar.classList.toggle("hidden", !bar);
+    if (state.view === "chat") {
+      var input = document.getElementById("chatInput");
+      var send = document.getElementById("chatSend");
+      if (input) {
+        input.addEventListener("input", function (e) {
+          state.draft = e.target.value;
+          send.classList.toggle("on", !!state.draft.trim());
+        });
+        input.addEventListener("keydown", function (e) { if (e.key === "Enter") sendChat(); });
+      }
+      if (send) send.addEventListener("click", sendChat);
+      var list = document.getElementById("chatList");
+      if (list) list.scrollTop = list.scrollHeight;
+    } else {
+      screen.scrollTop = 0;
+    }
+    renderTabs();
+  }
+
+  function go(view, options) {
+    options = options || {};
+    if (view === "expenseDetail") state.expenseId = options.id || "e1";
+    if (view === "summaryDetail") {
+      state.summaryId = options.id || "s1";
+      state.rating = "良好";
+      state.comment = "";
+    }
+    if (view === "expenseNew") state.catFilter = "all";
+    state.view = view;
+    render();
+  }
+
+  function sendChat() {
+    var text = state.draft.trim();
+    if (!text) { toast("请输入内容"); return; }
+    state.messages.push({ from: "me", text: text, time: "现在" });
+    state.draft = "";
+    state.typing = true;
+    render();
+    setTimeout(function () {
+      var reply = "收到，我看下。";
+      if (text.indexOf("开销") >= 0 || text.indexOf("统计") >= 0) reply = "收到，重点看差旅和活动两项。";
+      if (text.indexOf("差旅") >= 0) reply = "好，明细按人拆一下，我要看人均。";
+      if (text.indexOf("周总结") >= 0) reply = "催交的事你盯一下，周五下班前收齐。";
+      state.typing = false;
+      state.messages.push({ from: "peer", text: reply, time: "现在" });
+      if (state.view === "chat") render();
+    }, 1200);
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-tab],[data-go],[data-quick],[data-expense],[data-summary],[data-cat],[data-sfilter],[data-saving],[data-save-expense],[data-receive],[data-rating],[data-toast]");
+    if (!el) return;
+
+    if (el.dataset.tab) { go(el.dataset.tab); return; }
+    if (el.dataset.go) {
+      var v = el.dataset.go;
+      if (v === "expenseNew" || v === "expenseDetail" || v === "summaryDetail" || v === "chat" || v === "expense" || v === "summaries") {
+        go(v);
+      }
+      return;
+    }
+    if (el.dataset.quick) {
+      var q = el.dataset.quick;
+      if (q === "chat") go("chat");
+      else if (q === "expenseNew") go("expenseNew");
+      else go(q);
+      return;
+    }
+    if (el.dataset.expense) { go("expenseDetail", { id: el.dataset.expense }); return; }
+    if (el.dataset.summary) { go("summaryDetail", { id: el.dataset.summary }); return; }
+    if (el.dataset.cat) { state.catFilter = el.dataset.cat; render(); return; }
+    if (el.dataset.sfilter) { state.summaryFilter = el.dataset.sfilter; render(); return; }
+    if (el.dataset.rating) { state.rating = el.dataset.rating; render(); return; }
+    if (el.hasAttribute("data-save-expense")) {
+      toast("演示：保存后本月合计与分类占比会实时更新");
+      return;
+    }
+    if (el.hasAttribute("data-receive")) {
+      var s = summaries.filter(function (x) { return x.id === state.summaryId; })[0];
+      if (!s) return;
+      s.status = "received";
+      s.rating = state.rating;
+      s.comment = state.comment || "数据完整，问题分析到位，继续保持。";
+      toast("已收取 · " + s.rating);
+      render();
+      return;
+    }
+    if (el.dataset.toast) toast(el.dataset.toast);
+  });
+
+  backBtn.addEventListener("click", function () {
+    go(state.view === "summaryDetail" ? "summaries" : (state.view === "expenseDetail" || state.view === "expenseNew" ? "expense" : "home"));
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
